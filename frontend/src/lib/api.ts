@@ -6,7 +6,19 @@
  * ever touches a token in localStorage.
  */
 
-export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "";
+/**
+ * Browser calls are always same-origin: Next.js rewrites proxy them to Django.
+ * Server components cannot use a relative URL, so they call the API host
+ * directly (API_PROXY_TARGET, falling back to NEXT_PUBLIC_API_BASE).
+ */
+const BROWSER_BASE = "";
+const SERVER_BASE = (
+  process.env.API_PROXY_TARGET ??
+  process.env.NEXT_PUBLIC_API_BASE ??
+  ""
+).replace(/\/$/, "");
+
+export const API_BASE = BROWSER_BASE;
 
 export type ApiError = { code: string; message: string; details?: unknown; status: number };
 
@@ -24,15 +36,35 @@ function readCookie(name: string): string | null {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
+/**
+ * Django only sets the CSRF cookie on a rendered view, so ask for it once before
+ * the first unsafe request instead of failing the login with a 403.
+ */
+let csrfPromise: Promise<void> | null = null;
+
+async function ensureCsrf(): Promise<void> {
+  if (typeof document === "undefined" || readCookie("qalb_csrf")) return;
+  if (!csrfPromise) {
+    csrfPromise = fetch(`${BROWSER_BASE}/api/v1/csrf`, {
+      credentials: "include",
+      headers: { Accept: "application/json" },
+    })
+      .then(() => undefined)
+      .catch(() => undefined);
+  }
+  await csrfPromise;
+}
+
 export async function api<T>(
   path: string,
   init: RequestInit & { json?: unknown } = {},
 ): Promise<T> {
   const { json, headers, ...rest } = init;
   const method = (rest.method ?? (json ? "POST" : "GET")).toUpperCase();
+  if (method !== "GET" && method !== "HEAD") await ensureCsrf();
   const csrf = readCookie("qalb_csrf");
 
-  const response = await fetch(`${API_BASE}${path}`, {
+  const response = await fetch(`${BROWSER_BASE}${path}`, {
     ...rest,
     method,
     credentials: "include",
@@ -64,7 +96,7 @@ export async function api<T>(
 /** Server components read the same endpoints, forwarding the visitor's cookies. */
 export async function serverApi<T>(path: string, cookieHeader: string): Promise<T | null> {
   try {
-    const response = await fetch(`${API_BASE}${path}`, {
+    const response = await fetch(`${BROWSER_BASE}${path}`, {
       headers: { Accept: "application/json", ...(cookieHeader ? { cookie: cookieHeader } : {}) },
       cache: "no-store",
     });

@@ -3,7 +3,28 @@
 All notable changes to the QalbConverfy backend. Format: Keep a Changelog,
 dates in ISO 8601 (UTC).
 
-## [Unreleased] — M14.1
+## [Unreleased] — M14.2
+
+### M14.2 — login and signup fixed in production
+- **Fixed** the production login/signup failure. The frontend was calling the
+  Render host directly, so the browser made a cross-site request: no CORS
+  headers, a third-party session cookie and a CSRF cookie JavaScript could not
+  read. The client now always calls its own origin and Next.js proxies
+  `/api/v1/*` and `/_allauth/*` to `API_PROXY_TARGET` (read at build time).
+- **Added** `GET /api/v1/csrf` (`ensure_csrf_cookie`) so the browser receives
+  `qalb_csrf` before its first POST; `api()` calls it once automatically.
+- **Added** `GET /` returning a small service descriptor (probe friendly).
+- **Fixed** the silent email failure: `config.settings.prod` now falls back to
+  the console email backend when `ANYMAIL_BREVO_API_KEY` is missing and logs
+  `email.brevo_key_missing`, so verification codes are visible in the service log
+  instead of nowhere. Verification stays mandatory.
+- **Added** a "Code dobara bhejo" button on the signup verification step
+  (`POST /api/v1/accounts/verify-email/resend`).
+- **Verified through the proxy**: `/api/v1/csrf` 200 and sets the cookie,
+  `POST /api/v1/accounts/signup` 200 `verification_sent`, session 401 when
+  anonymous, login 401 with the allauth flow list while unverified.
+
+## [M14.1]
 
 ### M14.1 — Render boot fix and cache-proof brand assets
 - **Fixed** the Render deploy failure (`Exited with status 127`): the platform

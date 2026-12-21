@@ -40,7 +40,22 @@ STORAGES = {
 }
 
 # --- Email ------------------------------------------------------------------
-EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
+# Brevo needs a key. Without one, signup verification would silently fail and
+# nobody could log in (verification is mandatory), so fall back to the console
+# backend and say so loudly: the 6-digit code then appears in the service logs.
+if ANYMAIL.get("BREVO_API_KEY"):  # noqa: F405
+    EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
+else:
+    EMAIL_BACKEND = env_str("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+    import structlog
+
+    structlog.get_logger(__name__).warning(
+        "email.brevo_key_missing",
+        detail=(
+            "ANYMAIL_BREVO_API_KEY is not set: verification emails are printed to "
+            "the service log instead of being delivered."
+        ),
+    )
 
 # --- Logging / errors -------------------------------------------------------
 LOG_JSON = True

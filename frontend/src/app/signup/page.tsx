@@ -19,6 +19,7 @@ export default function SignupPage() {
     accept_privacy: false,
   });
   const [code, setCode] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,6 +38,16 @@ export default function SignupPage() {
       setError(failure instanceof ApiFailure ? failure.error.message : "Signup nahi hua.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function resend() {
+    setNotice(null);
+    try {
+      await api("/api/v1/accounts/verify-email/resend", { json: { email: form.email } });
+      setNotice("Naya code bhej diya — 10 minute tak valid hai.");
+    } catch {
+      setNotice("Code abhi nahi bhej paye, thodi der baad try karo.");
     }
   }
 
@@ -123,9 +134,16 @@ export default function SignupPage() {
                   className="auth-input w-full rounded-xl px-3 py-3 text-center text-2xl font-semibold tracking-[0.4em]"
                 />
                 {error ? <p className="text-sm text-magenta-600">{error}</p> : null}
+                {notice ? <p className="text-sm text-brand-600">{notice}</p> : null}
                 <button type="submit" disabled={busy || code.length !== 6} className="btn-brand w-full rounded-xl py-3 text-sm font-semibold">
                   {busy ? "Verifying…" : "Verify aur sign in"}
                 </button>
+                <button type="button" onClick={resend} className="btn-ghost w-full rounded-xl py-2.5 text-sm font-medium">
+                  Code dobara bhejo
+                </button>
+                <p className="text-center text-[11px] text-muted">
+                  Email na aaye to spam folder dekho. Staging par code service logs mein milta hai.
+                </p>
               </form>
             </>
           )}

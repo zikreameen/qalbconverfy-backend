@@ -10,6 +10,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from apps.common.cron import run_periodic
 from apps.common.health import healthz, readyz
+from apps.common.views import csrf_bootstrap, service_root
 
 admin.site.site_header = "QalbConverfy administration"
 admin.site.site_title = "QalbConverfy"
@@ -41,6 +42,9 @@ urlpatterns = [
     path("api/v1/", include("apps.integrations.sarvam.urls")),
     # Free-tier scheduler hook (token protected; 404 when unset).
     path("internal/cron", run_periodic, name="internal-cron"),
+    # CSRF cookie bootstrap for the same-origin frontend, and a probe route.
+    path("api/v1/csrf", csrf_bootstrap, name="csrf-bootstrap"),
+    path("", service_root, name="service-root"),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path(
         "api/docs/",

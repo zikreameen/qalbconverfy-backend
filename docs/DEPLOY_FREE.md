@@ -63,6 +63,19 @@ nothing else.
 
 5. Deploy. First build takes 5-8 minutes on the free plan.
 
+### 3b. Two more variables that login depends on
+
+| Key | Value | Why |
+| --- | --- | --- |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://qalbapitest.vercel.app` | without it, signup/login POSTs are rejected with a CSRF 403 |
+| `ANYMAIL_BREVO_API_KEY` | your Brevo key | sends the verification email |
+
+Verification is **mandatory**, so with no Brevo key nobody can log in. Without
+the key the backend now falls back to the console email backend and logs
+`email.brevo_key_missing` — the 6-digit code then appears in the Render log, which
+is enough to test end to end. For real users, set the Brevo key (or point
+`EMAIL_BACKEND`/`EMAIL_HOST` at your SMTP provider).
+
 ## 4. Point the frontend at it
 
 Vercel → Settings → Environment Variables:
