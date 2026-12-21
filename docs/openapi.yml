@@ -1,0 +1,3992 @@
+openapi: 3.0.3
+info:
+  title: QalbConverfy API
+  version: 1.0.0
+  description: 'Backend API for QalbConverfy (ZEAIPC). Authentication is cookie based:
+    sign in through the allauth headless endpoints under /_allauth/browser/v1/ and
+    send the X-CSRFToken header on unsafe requests.'
+paths:
+  /api/v1/accounts/signup:
+    post:
+      operationId: accounts_signup_create
+      description: Create an account and send a 6-digit verification code. The response
+        never reveals whether the address is already registered.
+      tags:
+      - accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SignupRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SignupRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/accounts/verify-email:
+    post:
+      operationId: accounts_verify_email_create
+      description: Exchange the 6-digit code for a verified email address.
+      tags:
+      - accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyEmailRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VerifyEmailRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VerifyEmailRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/accounts/verify-email/resend:
+    post:
+      operationId: accounts_verify_email_resend_create
+      description: Send a new verification code. Always answers the same way.
+      tags:
+      - accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResendVerificationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResendVerificationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResendVerificationRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/accounts/onboarding:
+    post:
+      operationId: accounts_onboarding_create
+      description: Complete a Google-created account (date of birth and consent).
+        An under-13 date of birth deletes the account and returns 403.
+      tags:
+      - accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnboardingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OnboardingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OnboardingRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/me:
+    get:
+      operationId: me_retrieve
+      description: GET/PATCH the signed-in account.
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+    put:
+      operationId: me_update
+      description: GET/PATCH the signed-in account.
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MeUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MeUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MeUpdateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeUpdate'
+          description: ''
+    patch:
+      operationId: me_partial_update
+      description: GET/PATCH the signed-in account.
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMeUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMeUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMeUpdateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/v1/me/deactivate:
+    post:
+      operationId: me_deactivate_create
+      description: 'Reversible: signing in again reactivates the account.'
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/me/delete-request:
+    post:
+      operationId: me_delete_request_create
+      description: Start the grace period. All sessions are ended immediately.
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/me/delete-cancel:
+    post:
+      operationId: me_delete_cancel_create
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/me/export:
+    post:
+      operationId: me_export_create
+      description: Queue a data export. Idempotent when the client sends a key.
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataExport'
+          description: ''
+  /api/v1/me/export/{export_id}:
+    get:
+      operationId: me_export_retrieve
+      parameters:
+      - in: path
+        name: export_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataExport'
+          description: ''
+  /api/v1/me/export/{export_id}/download:
+    get:
+      operationId: me_export_download_retrieve
+      description: 'Signed, expiring download link. No session required: the token
+        is the proof.'
+      parameters:
+      - in: path
+        name: export_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - me
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/me/sessions:
+    get:
+      operationId: me_sessions_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLoginSessionList'
+          description: ''
+  /api/v1/me/sessions/revoke-others:
+    post:
+      operationId: me_sessions_revoke_others_create
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/me/sessions/{session_id}:
+    delete:
+      operationId: me_sessions_destroy
+      parameters:
+      - in: path
+        name: session_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/me/security-events:
+    get:
+      operationId: me_security_events_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSecurityEventList'
+          description: ''
+  /api/v1/mehfils:
+    post:
+      operationId: mehfils_create
+      description: Create a Mehfil. Send an Idempotency-Key to make retries safe.
+      tags:
+      - mehfils
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MehfilCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MehfilCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MehfilCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MehfilOwner'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/mehfils/me:
+    get:
+      operationId: mehfils_me_retrieve
+      description: GET/PATCH /api/v1/mehfils/me.
+      tags:
+      - mehfils
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    patch:
+      operationId: mehfils_me_partial_update
+      description: GET/PATCH /api/v1/mehfils/me.
+      tags:
+      - mehfils
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMehfilUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMehfilUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMehfilUpdateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MehfilOwner'
+          description: ''
+  /api/v1/mehfils/me/handle:
+    post:
+      operationId: mehfils_me_handle_create
+      description: POST /api/v1/mehfils/me/handle — 2 changes per 14 days.
+      tags:
+      - mehfils
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HandleChangeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HandleChangeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HandleChangeRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MehfilOwner'
+          description: ''
+  /api/v1/mehfils/me/subdomain:
+    post:
+      operationId: mehfils_me_subdomain_create
+      description: POST /api/v1/mehfils/me/subdomain — the owner's toggle only.
+      tags:
+      - mehfils
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubdomainToggleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SubdomainToggleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SubdomainToggleRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MehfilOwner'
+          description: ''
+  /api/v1/mehfils/handle-availability:
+    get:
+      operationId: mehfils_handle_availability_retrieve
+      description: GET /api/v1/mehfils/handle-availability?handle=… (public).
+      parameters:
+      - in: query
+        name: handle
+        schema:
+          type: string
+        required: true
+      tags:
+      - mehfils
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HandleAvailability'
+          description: ''
+  /api/v1/mehfils/by-handle/{handle}:
+    get:
+      operationId: mehfils_by_handle_retrieve
+      description: |-
+        GET /api/v1/mehfils/by-handle/{handle}
+
+        Also serves creator subdomains: when the request host is
+        ``<handle>.qalbconverfy.zeaipc.in`` the subdomain rules apply and an
+        ineligible Mehfil answers ``status: "unavailable_subdomain"``.
+      parameters:
+      - in: path
+        name: handle
+        schema:
+          type: string
+        required: true
+      tags:
+      - mehfils
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/mehfils/{mehfil_id}:
+    get:
+      operationId: mehfils_retrieve
+      description: GET /api/v1/mehfils/{mehfil_id}
+      parameters:
+      - in: path
+        name: mehfil_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - mehfils
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/uploads/sign:
+    post:
+      operationId: uploads_sign_create
+      description: 'Validate an intended upload and return provider parameters. The
+        API secret never leaves the server: Cloudinary gets a signature, S3 an expiring
+        presigned PUT URL.'
+      tags:
+      - uploads
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadSignRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UploadSignRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UploadSignRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadSignature'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/content:
+    post:
+      operationId: content_create
+      description: Create a draft. Reference media asset ids returned by POST /api/v1/uploads/sign;
+        they must belong to you.
+      tags:
+      - content
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContentCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ContentCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ContentCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentOwner'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/content/drafts:
+    get:
+      operationId: content_drafts_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedContentOwnerList'
+          description: ''
+  /api/v1/content/{content_id}:
+    get:
+      operationId: content_retrieve
+      description: GET /api/v1/content/{id} — public, visibility aware.
+      parameters:
+      - in: path
+        name: content_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentPublic'
+          description: ''
+  /api/v1/content/{content_id}/publish:
+    post:
+      operationId: content_publish_create
+      parameters:
+      - in: path
+        name: content_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentOwner'
+          description: ''
+  /api/v1/content/{content_id}/edit:
+    patch:
+      operationId: content_edit_partial_update
+      parameters:
+      - in: path
+        name: content_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedContentUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedContentUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedContentUpdateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentOwner'
+          description: ''
+  /api/v1/content/{content_id}/delete:
+    delete:
+      operationId: content_delete_destroy
+      parameters:
+      - in: path
+        name: content_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/mehfils/{mehfil_id}/content:
+    get:
+      operationId: mehfils_content_list
+      description: GET /api/v1/mehfils/{mehfil_id}/content — newest first.
+      parameters:
+      - in: query
+        name: cursor
+        schema:
+          type: string
+      - in: path
+        name: mehfil_id
+        schema:
+          type: string
+        required: true
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - mehfils
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedContentPublicList'
+          description: ''
+  /api/v1/me/follow-requests:
+    get:
+      operationId: me_follow_requests_list
+      description: GET /api/v1/me/follow-requests — pending requests for my Mehfil.
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFollowRequestList'
+          description: ''
+  /api/v1/me/follow-requests/{follow_id}/{action}:
+    post:
+      operationId: me_follow_requests_create
+      description: POST /api/v1/me/follow-requests/{id}/approve or /reject
+      parameters:
+      - in: path
+        name: action
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: follow_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/me/close-friends:
+    get:
+      operationId: me_close_friends_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMehfilSummaryList'
+          description: ''
+  /api/v1/mehfils/{mehfil_id}/follow:
+    post:
+      operationId: mehfils_follow_create
+      description: POST/DELETE /api/v1/mehfils/{mehfil_id}/follow
+      parameters:
+      - in: path
+        name: mehfil_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - mehfils
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FollowResult'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FollowResult'
+          description: ''
+    delete:
+      operationId: mehfils_follow_destroy
+      description: POST/DELETE /api/v1/mehfils/{mehfil_id}/follow
+      parameters:
+      - in: path
+        name: mehfil_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - mehfils
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/mehfils/{mehfil_id}/followers:
+    get:
+      operationId: mehfils_followers_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: mehfil_id
+        schema:
+          type: string
+        required: true
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - mehfils
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMehfilSummaryList'
+          description: ''
+  /api/v1/mehfils/{mehfil_id}/following:
+    get:
+      operationId: mehfils_following_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: mehfil_id
+        schema:
+          type: string
+        required: true
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - mehfils
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMehfilSummaryList'
+          description: ''
+  /api/v1/mehfils/{mehfil_id}/relationship:
+    get:
+      operationId: mehfils_relationship_retrieve
+      description: GET /api/v1/mehfils/{mehfil_id}/relationship
+      parameters:
+      - in: path
+        name: mehfil_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - mehfils
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Relationship'
+          description: ''
+  /api/v1/mehfils/{mehfil_id}/block:
+    post:
+      operationId: mehfils_block_create
+      parameters:
+      - in: path
+        name: mehfil_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - mehfils
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    delete:
+      operationId: mehfils_block_destroy
+      parameters:
+      - in: path
+        name: mehfil_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - mehfils
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/mehfils/{mehfil_id}/mute:
+    post:
+      operationId: mehfils_mute_create
+      parameters:
+      - in: path
+        name: mehfil_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - mehfils
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    delete:
+      operationId: mehfils_mute_destroy
+      parameters:
+      - in: path
+        name: mehfil_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - mehfils
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/mehfils/{mehfil_id}/close-friend:
+    post:
+      operationId: mehfils_close_friend_create
+      description: POST/DELETE /api/v1/mehfils/{mehfil_id}/close-friend (Qalb Circles).
+      parameters:
+      - in: path
+        name: mehfil_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - mehfils
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    delete:
+      operationId: mehfils_close_friend_destroy
+      description: POST/DELETE /api/v1/mehfils/{mehfil_id}/close-friend (Qalb Circles).
+      parameters:
+      - in: path
+        name: mehfil_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - mehfils
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/content/{content_id}/like:
+    post:
+      operationId: content_like_create
+      description: 'Shared plumbing: resolve visible content + the viewer''s Mehfil.'
+      parameters:
+      - in: path
+        name: content_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LikeState'
+          description: ''
+    delete:
+      operationId: content_like_destroy
+      description: 'Shared plumbing: resolve visible content + the viewer''s Mehfil.'
+      parameters:
+      - in: path
+        name: content_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/content/{content_id}/likes:
+    get:
+      operationId: content_likes_list
+      description: GET /api/v1/content/{id}/likes — who liked it.
+      parameters:
+      - in: path
+        name: content_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MehfilSummary'
+          description: ''
+  /api/v1/content/{content_id}/comments:
+    post:
+      operationId: content_comments_create
+      description: 'Shared plumbing: resolve visible content + the viewer''s Mehfil.'
+      parameters:
+      - in: path
+        name: content_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommentCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommentCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+  /api/v1/content/{content_id}/comments/list:
+    get:
+      operationId: content_comments_list_list
+      parameters:
+      - in: path
+        name: content_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCommentList'
+          description: ''
+  /api/v1/content/{content_id}/save:
+    post:
+      operationId: content_save_create
+      description: 'Shared plumbing: resolve visible content + the viewer''s Mehfil.'
+      parameters:
+      - in: path
+        name: content_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SaveRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SaveRequestRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaveState'
+          description: ''
+    delete:
+      operationId: content_save_destroy
+      description: 'Shared plumbing: resolve visible content + the viewer''s Mehfil.'
+      parameters:
+      - in: path
+        name: content_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/content/{content_id}/repost:
+    post:
+      operationId: content_repost_create
+      description: 'Shared plumbing: resolve visible content + the viewer''s Mehfil.'
+      parameters:
+      - in: path
+        name: content_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepostState'
+          description: ''
+    delete:
+      operationId: content_repost_destroy
+      description: 'Shared plumbing: resolve visible content + the viewer''s Mehfil.'
+      parameters:
+      - in: path
+        name: content_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/content/{content_id}/view:
+    post:
+      operationId: content_view_create
+      description: POST /api/v1/content/{id}/view — one count per viewer per 24 h.
+      parameters:
+      - in: path
+        name: content_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ViewState'
+          description: ''
+  /api/v1/comments/{comment_id}/edit:
+    patch:
+      operationId: comments_edit_partial_update
+      parameters:
+      - in: path
+        name: comment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - comments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCommentUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCommentUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCommentUpdateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+  /api/v1/comments/{comment_id}/delete:
+    delete:
+      operationId: comments_delete_destroy
+      parameters:
+      - in: path
+        name: comment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - comments
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/comments/{comment_id}/pin/{action}:
+    post:
+      operationId: comments_pin_create
+      parameters:
+      - in: path
+        name: action
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: comment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - comments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+  /api/v1/comments/{comment_id}/like:
+    post:
+      operationId: comments_like_create
+      parameters:
+      - in: path
+        name: comment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - comments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    delete:
+      operationId: comments_like_destroy
+      parameters:
+      - in: path
+        name: comment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - comments
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/me/saved:
+    get:
+      operationId: me_saved_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSavedItemList'
+          description: ''
+  /api/v1/me/collections:
+    get:
+      operationId: me_collections_list
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Collection'
+          description: ''
+    post:
+      operationId: me_collections_create
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CollectionCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CollectionCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CollectionCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Collection'
+          description: ''
+  /api/v1/feed/following:
+    get:
+      operationId: feed_following_list
+      description: |-
+        GET /api/v1/feed/following — newest first, cursor paginated.
+
+        The first page is cached in Redis for ``FEED_CACHE_SECONDS`` and dropped
+        when the viewer publishes, so a creator sees their own post immediately.
+      parameters:
+      - in: query
+        name: cursor
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - feed
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedContentPublicList'
+          description: ''
+  /api/v1/feed/explore:
+    get:
+      operationId: feed_explore_list
+      description: GET /api/v1/feed/explore — trending, score-ordered.
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+      tags:
+      - feed
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ContentPublic'
+          description: ''
+  /api/v1/hashtags/{key}/content:
+    get:
+      operationId: hashtags_content_list
+      description: GET /api/v1/hashtags/{key}/content
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - hashtags
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedContentPublicList'
+          description: ''
+  /api/v1/search:
+    get:
+      operationId: search_retrieve
+      description: GET /api/v1/search?q=&type=content|mehfils|all
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: type
+        schema:
+          type: string
+      tags:
+      - search
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/me/notifications:
+    get:
+      operationId: me_notifications_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: unread
+        schema:
+          type: boolean
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotificationList'
+          description: ''
+  /api/v1/me/notifications/unread-count:
+    get:
+      operationId: me_notifications_unread_count_retrieve
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/me/notifications/read-all:
+    post:
+      operationId: me_notifications_read_all_create
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/me/notifications/{notification_id}/read:
+    post:
+      operationId: me_notifications_read_create
+      parameters:
+      - in: path
+        name: notification_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/me/notification-preferences:
+    get:
+      operationId: me_notification_preferences_retrieve
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preference'
+          description: ''
+    patch:
+      operationId: me_notification_preferences_partial_update
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPreferenceUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPreferenceUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPreferenceUpdateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preference'
+          description: ''
+  /api/v1/me/push-devices:
+    post:
+      operationId: me_push_devices_create
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceRegisterRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeviceRegisterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeviceRegisterRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+          description: ''
+  /api/v1/me/push-devices/{token}:
+    delete:
+      operationId: me_push_devices_destroy
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/reports:
+    post:
+      operationId: reports_create
+      tags:
+      - reports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReportCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReportCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+          description: ''
+  /api/v1/me/reports:
+    get:
+      operationId: me_reports_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedReportList'
+          description: ''
+  /api/v1/reports/{report_id}/appeal:
+    post:
+      operationId: reports_appeal_create
+      parameters:
+      - in: path
+        name: report_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - reports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppealCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AppealCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AppealCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appeal'
+          description: ''
+  /api/v1/moderation/queue:
+    get:
+      operationId: moderation_queue_list
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - moderation
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedReportList'
+          description: ''
+  /api/v1/moderation/overdue:
+    get:
+      operationId: moderation_overdue_retrieve
+      tags:
+      - moderation
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/moderation/reports/{report_id}/resolve:
+    post:
+      operationId: moderation_reports_resolve_create
+      parameters:
+      - in: path
+        name: report_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - moderation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResolveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResolveRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+          description: ''
+  /api/v1/moderation/appeals/{appeal_id}/decide:
+    post:
+      operationId: moderation_appeals_decide_create
+      parameters:
+      - in: path
+        name: appeal_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - moderation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppealDecisionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AppealDecisionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AppealDecisionRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appeal'
+          description: ''
+  /api/v1/grievance:
+    get:
+      operationId: grievance_retrieve
+      description: 'Public: who to contact, and how fast we must answer (IT Rules).'
+      tags:
+      - grievance
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Grievance'
+          description: ''
+  /api/v1/ai/translate:
+    post:
+      operationId: ai_translate_create
+      description: POST /api/v1/ai/translate — Zubaan Bridge.
+      tags:
+      - ai
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/ai/speak:
+    post:
+      operationId: ai_speak_create
+      description: POST /api/v1/ai/speak — returns audio/mpeg bytes.
+      tags:
+      - ai
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            audio/mpeg:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/ai/moderate:
+    post:
+      operationId: ai_moderate_create
+      description: POST /api/v1/ai/moderate — staff-only policy hint.
+      tags:
+      - ai
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/ai/status:
+    get:
+      operationId: ai_status_retrieve
+      tags:
+      - ai
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+components:
+  schemas:
+    ActionEnum:
+      enum:
+      - none
+      - remove_content
+      - suspend_mehfil
+      - warn
+      - ban_mehfil
+      type: string
+      description: |-
+        * `none` - No action
+        * `remove_content` - Remove content
+        * `suspend_mehfil` - Suspend Mehfil
+        * `warn` - Warn
+        * `ban_mehfil` - Ban Mehfil
+    Appeal:
+      type: object
+      properties:
+        id:
+          type: string
+          readOnly: true
+        report_id:
+          type: string
+          format: uuid
+          readOnly: true
+        message:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/AppealStatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        decided_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - decided_at
+      - id
+      - message
+      - report_id
+      - status
+    AppealCreateRequest:
+      type: object
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      required:
+      - message
+    AppealDecisionRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/AppealDecisionStatusEnum'
+      required:
+      - status
+    AppealDecisionStatusEnum:
+      enum:
+      - upheld
+      - overturned
+      type: string
+      description: |-
+        * `upheld` - Upheld
+        * `overturned` - Overturned
+    AppealStatusEnum:
+      enum:
+      - pending
+      - upheld
+      - overturned
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `upheld` - Upheld
+        * `overturned` - Overturned
+    Collection:
+      type: object
+      properties:
+        id:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        save_total:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - save_total
+    CollectionCreateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+      required:
+      - name
+    Comment:
+      type: object
+      properties:
+        id:
+          type: string
+          readOnly: true
+        author:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        text:
+          type: string
+          maxLength: 2200
+        parent_id:
+          type: string
+          readOnly: true
+          nullable: true
+        pinned:
+          type: boolean
+        like_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        edited_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        is_liked:
+          type: boolean
+          readOnly: true
+        replies:
+          type: array
+          items: {}
+          readOnly: true
+      required:
+      - author
+      - created_at
+      - id
+      - is_liked
+      - parent_id
+      - replies
+      - text
+    CommentCreateRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2200
+        parent_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - text
+    ContentCreateRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/ContentKindEnum'
+        visibility:
+          allOf:
+          - $ref: '#/components/schemas/ContentVisibilityEnum'
+          default: public
+        caption:
+          type: string
+          default: ''
+        language:
+          allOf:
+          - $ref: '#/components/schemas/ContentLanguageEnum'
+          default: en
+        alt_text:
+          type: string
+          default: ''
+        location:
+          type: string
+          default: ''
+        title:
+          type: string
+          default: ''
+        description:
+          type: string
+          default: ''
+        chapters:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        poll:
+          type: object
+          additionalProperties: {}
+        media:
+          type: array
+          items:
+            type: string
+            format: uuid
+        scheduled_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - kind
+    ContentKindEnum:
+      enum:
+      - post
+      - loop
+      - video
+      - story
+      - community
+      type: string
+      description: |-
+        * `post` - Post
+        * `loop` - Loop
+        * `video` - Video
+        * `story` - Story
+        * `community` - Community post
+    ContentLanguageEnum:
+      enum:
+      - en
+      - hi
+      - ur
+      - other
+      type: string
+      description: |-
+        * `en` - English
+        * `hi` - Hindi
+        * `ur` - Urdu
+        * `other` - Other
+    ContentMedia:
+      type: object
+      properties:
+        position:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        type:
+          type: string
+          readOnly: true
+        url:
+          type: string
+          readOnly: true
+        mime:
+          type: string
+          maxLength: 100
+        width:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        height:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        duration_ms:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        processing_state:
+          $ref: '#/components/schemas/ProcessingStateEnum'
+        thumbnail_url:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - mime
+      - thumbnail_url
+      - type
+      - url
+    ContentOwner:
+      type: object
+      description: 'Owner view: the public payload plus lifecycle and moderation fields.'
+      properties:
+        id:
+          type: string
+          readOnly: true
+        mehfil:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/ContentKindEnum'
+        caption:
+          type: string
+          maxLength: 2200
+        language:
+          $ref: '#/components/schemas/ContentLanguageEnum'
+        alt_text:
+          type: string
+          maxLength: 1000
+        location:
+          type: string
+          maxLength: 200
+        title:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 5000
+        chapters: {}
+        poll: {}
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentMedia'
+          readOnly: true
+        hashtags:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        mentions:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        like_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        comment_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        save_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        repost_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        view_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/ContentStatusEnum'
+        visibility:
+          $ref: '#/components/schemas/ContentVisibilityEnum'
+        scheduled_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        deleted_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - created_at
+      - hashtags
+      - id
+      - kind
+      - media
+      - mehfil
+      - mentions
+      - updated_at
+    ContentPublic:
+      type: object
+      properties:
+        id:
+          type: string
+          readOnly: true
+        mehfil:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/ContentKindEnum'
+        caption:
+          type: string
+          maxLength: 2200
+        language:
+          $ref: '#/components/schemas/ContentLanguageEnum'
+        alt_text:
+          type: string
+          maxLength: 1000
+        location:
+          type: string
+          maxLength: 200
+        title:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 5000
+        chapters: {}
+        poll: {}
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentMedia'
+          readOnly: true
+        hashtags:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        mentions:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        like_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        comment_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        save_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        repost_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        view_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - hashtags
+      - id
+      - kind
+      - media
+      - mehfil
+      - mentions
+    ContentStatusEnum:
+      enum:
+      - draft
+      - processing
+      - published
+      - removed
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `processing` - Processing
+        * `published` - Published
+        * `removed` - Removed
+    ContentVisibilityEnum:
+      enum:
+      - public
+      - followers
+      - close_friends
+      - private
+      type: string
+      description: |-
+        * `public` - Public
+        * `followers` - Followers
+        * `close_friends` - Close friends
+        * `private` - Private
+    DataExport:
+      type: object
+      properties:
+        id:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/DataExportStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        download_url:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - created_at
+      - download_url
+      - id
+    DataExportStatusEnum:
+      enum:
+      - pending
+      - running
+      - ready
+      - failed
+      - expired
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `running` - Running
+        * `ready` - Ready
+        * `failed` - Failed
+        * `expired` - Expired
+    Device:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 255
+        platform:
+          $ref: '#/components/schemas/PlatformEnum'
+        last_seen_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - last_seen_at
+      - token
+    DeviceRegisterRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 255
+        platform:
+          $ref: '#/components/schemas/PlatformEnum'
+      required:
+      - platform
+      - token
+    DigestEnum:
+      enum:
+      - immediate
+      - daily
+      - weekly
+      type: string
+      description: |-
+        * `immediate` - Immediate
+        * `daily` - Daily
+        * `weekly` - Weekly
+    FollowRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          readOnly: true
+        follower:
+          allOf:
+          - $ref: '#/components/schemas/MehfilSummary'
+          readOnly: true
+        state:
+          allOf:
+          - $ref: '#/components/schemas/StateEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - follower
+      - id
+      - state
+    FollowResult:
+      type: object
+      properties:
+        state:
+          type: string
+        created:
+          type: boolean
+        follow_id:
+          type: string
+      required:
+      - created
+      - state
+    Grievance:
+      type: object
+      properties:
+        officer_name:
+          type: string
+        officer_email:
+          type: string
+          format: email
+        officer_phone:
+          type: string
+        officer_address:
+          type: string
+        sla_hours:
+          type: integer
+        appeal_window_days:
+          type: integer
+      required:
+      - appeal_window_days
+      - officer_address
+      - officer_email
+      - officer_name
+      - officer_phone
+      - sla_hours
+    HandleAvailability:
+      type: object
+      properties:
+        handle:
+          type: string
+          readOnly: true
+        handle_key:
+          type: string
+          readOnly: true
+          nullable: true
+        available:
+          type: boolean
+          readOnly: true
+        reason:
+          type: string
+          readOnly: true
+          nullable: true
+        detail:
+          type: string
+          readOnly: true
+      required:
+      - available
+      - detail
+      - handle
+      - handle_key
+      - reason
+    HandleChangeRequest:
+      type: object
+      properties:
+        handle:
+          type: string
+          minLength: 1
+          maxLength: 30
+      required:
+      - handle
+    LikeState:
+      type: object
+      properties:
+        liked:
+          type: boolean
+        like_count:
+          type: integer
+      required:
+      - like_count
+      - liked
+    LocaleEnum:
+      enum:
+      - en
+      - hi
+      - ur
+      type: string
+      description: |-
+        * `en` - English
+        * `hi` - Hindi
+        * `ur` - Urdu
+    LoginSession:
+      type: object
+      properties:
+        id:
+          type: string
+          readOnly: true
+        device_name:
+          type: string
+          maxLength: 100
+        ip_address:
+          type: string
+          nullable: true
+        user_agent:
+          type: string
+          maxLength: 300
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        last_seen:
+          type: string
+          format: date-time
+        is_current:
+          type: boolean
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - is_current
+    Me:
+      type: object
+      properties:
+        id:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        display_name:
+          type: string
+          readOnly: true
+        date_of_birth:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        locale:
+          allOf:
+          - $ref: '#/components/schemas/LocaleEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MeStatusEnum'
+          readOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        is_minor:
+          type: boolean
+          readOnly: true
+        needs_parental_consent:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        deletion_requested_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        deletion_due_at:
+          type: string
+          format: date-time
+          readOnly: true
+        parental_consent_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - date_of_birth
+      - deletion_due_at
+      - deletion_requested_at
+      - display_name
+      - email
+      - id
+      - is_minor
+      - locale
+      - needs_parental_consent
+      - parental_consent_at
+      - role
+      - status
+      - updated_at
+    MeStatusEnum:
+      enum:
+      - active
+      - deactivated
+      - suspended
+      - pending_deletion
+      type: string
+      description: |-
+        * `active` - Active
+        * `deactivated` - Deactivated
+        * `suspended` - Suspended
+        * `pending_deletion` - Pending deletion
+    MeUpdate:
+      type: object
+      description: Only self-service fields. Email changes go through allauth.
+      properties:
+        display_name:
+          type: string
+          maxLength: 60
+        locale:
+          $ref: '#/components/schemas/LocaleEnum'
+      required:
+      - display_name
+    MeUpdateRequest:
+      type: object
+      description: Only self-service fields. Email changes go through allauth.
+      properties:
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        locale:
+          $ref: '#/components/schemas/LocaleEnum'
+      required:
+      - display_name
+    MediaKindEnum:
+      enum:
+      - image
+      - video
+      - audio
+      type: string
+      description: |-
+        * `image` - Image
+        * `video` - Video
+        * `audio` - Audio
+    MehfilCreateRequest:
+      type: object
+      properties:
+        handle:
+          type: string
+          minLength: 1
+          maxLength: 30
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        bio:
+          type: string
+          default: ''
+          maxLength: 300
+        avatar_url:
+          type: string
+          default: ''
+          maxLength: 500
+        banner_url:
+          type: string
+          default: ''
+          maxLength: 500
+        links:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        subdomain_enabled:
+          type: boolean
+          default: true
+      required:
+      - handle
+      - name
+    MehfilOwner:
+      type: object
+      properties:
+        id:
+          type: string
+          readOnly: true
+        mehfil_id:
+          type: string
+          readOnly: true
+        handle:
+          type: string
+          readOnly: true
+        handle_key:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        bio:
+          type: string
+          readOnly: true
+        avatar_url:
+          type: string
+          format: uri
+          readOnly: true
+        banner_url:
+          type: string
+          format: uri
+          readOnly: true
+        links:
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MehfilOwnerStatusEnum'
+          readOnly: true
+        visibility:
+          allOf:
+          - $ref: '#/components/schemas/MehfilVisibilityEnum'
+          readOnly: true
+        followers_count:
+          type: integer
+          readOnly: true
+        following_count:
+          type: integer
+          readOnly: true
+        is_monetized:
+          type: boolean
+          readOnly: true
+        subdomain_enabled:
+          type: boolean
+          readOnly: true
+        subdomain_url:
+          type: string
+          nullable: true
+          readOnly: true
+        subdomain_eligibility:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        profile_url:
+          type: string
+          readOnly: true
+        handle_changes_remaining:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - avatar_url
+      - banner_url
+      - bio
+      - created_at
+      - followers_count
+      - following_count
+      - handle
+      - handle_changes_remaining
+      - handle_key
+      - id
+      - is_monetized
+      - links
+      - mehfil_id
+      - name
+      - profile_url
+      - status
+      - subdomain_eligibility
+      - subdomain_enabled
+      - subdomain_url
+      - updated_at
+      - visibility
+    MehfilOwnerStatusEnum:
+      enum:
+      - active
+      - suspended
+      - deleted
+      type: string
+      description: |-
+        * `active` - Active
+        * `suspended` - Suspended
+        * `deleted` - Deleted
+    MehfilSummary:
+      type: object
+      properties:
+        mehfil_id:
+          type: string
+          readOnly: true
+        handle:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        avatar_url:
+          type: string
+          readOnly: true
+          nullable: true
+        followers_count:
+          type: integer
+          readOnly: true
+      required:
+      - avatar_url
+      - followers_count
+      - handle
+      - mehfil_id
+      - name
+    MehfilVisibilityEnum:
+      enum:
+      - public
+      - private
+      type: string
+      description: |-
+        * `public` - Public
+        * `private` - Private
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          readOnly: true
+        type:
+          type: string
+          maxLength: 32
+        actor:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+        content_id:
+          type: string
+          readOnly: true
+          nullable: true
+        comment_id:
+          type: string
+          readOnly: true
+          nullable: true
+        payload: {}
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - actor
+      - comment_id
+      - content_id
+      - created_at
+      - id
+      - type
+    OnboardingRequest:
+      type: object
+      description: 'Completes a Google account: age and consent are collected here.'
+      properties:
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        date_of_birth:
+          type: string
+          format: date
+        locale:
+          allOf:
+          - $ref: '#/components/schemas/LocaleEnum'
+          default: en
+        accept_terms:
+          type: boolean
+        accept_privacy:
+          type: boolean
+      required:
+      - accept_privacy
+      - accept_terms
+      - date_of_birth
+      - display_name
+    PaginatedCommentList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+    PaginatedContentOwnerList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentOwner'
+    PaginatedContentPublicList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentPublic'
+    PaginatedFollowRequestList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FollowRequest'
+    PaginatedLoginSessionList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoginSession'
+    PaginatedMehfilSummaryList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MehfilSummary'
+    PaginatedNotificationList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+    PaginatedReportList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Report'
+    PaginatedSavedItemList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SavedItem'
+    PaginatedSecurityEventList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SecurityEvent'
+    PatchedCommentUpdateRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2200
+    PatchedContentUpdateRequest:
+      type: object
+      properties:
+        caption:
+          type: string
+        visibility:
+          $ref: '#/components/schemas/ContentVisibilityEnum'
+        alt_text:
+          type: string
+        location:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+    PatchedMeUpdateRequest:
+      type: object
+      description: Only self-service fields. Email changes go through allauth.
+      properties:
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        locale:
+          $ref: '#/components/schemas/LocaleEnum'
+    PatchedMehfilUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        visibility:
+          $ref: '#/components/schemas/MehfilVisibilityEnum'
+        bio:
+          type: string
+          maxLength: 300
+        avatar_url:
+          type: string
+          maxLength: 500
+        banner_url:
+          type: string
+          maxLength: 500
+        links:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+    PatchedPreferenceUpdateRequest:
+      type: object
+      properties:
+        inapp:
+          type: boolean
+        email:
+          type: boolean
+        push:
+          type: boolean
+        quiet_hours_start:
+          type: string
+          format: time
+          nullable: true
+        quiet_hours_end:
+          type: string
+          format: time
+          nullable: true
+        digest:
+          $ref: '#/components/schemas/DigestEnum'
+    PlatformEnum:
+      enum:
+      - android
+      - ios
+      - web
+      type: string
+      description: |-
+        * `android` - Android
+        * `ios` - iOS
+        * `web` - Web
+    Preference:
+      type: object
+      properties:
+        inapp:
+          type: boolean
+        email:
+          type: boolean
+        push:
+          type: boolean
+        quiet_hours_start:
+          type: string
+          format: time
+          nullable: true
+        quiet_hours_end:
+          type: string
+          format: time
+          nullable: true
+        digest:
+          $ref: '#/components/schemas/DigestEnum'
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - updated_at
+    ProcessingStateEnum:
+      enum:
+      - pending
+      - ready
+      - failed
+      - skipped
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `ready` - Ready
+        * `failed` - Failed
+        * `skipped` - Skipped (no transcode)
+    ReasonEnum:
+      enum:
+      - spam
+      - harassment
+      - hate
+      - nudity
+      - violence
+      - misinformation
+      - impersonation
+      - other
+      type: string
+      description: |-
+        * `spam` - Spam
+        * `harassment` - Harassment or bullying
+        * `hate` - Hate speech
+        * `nudity` - Nudity or sexual content
+        * `violence` - Violence or threats
+        * `misinformation` - Misinformation
+        * `impersonation` - Impersonation
+        * `other` - Something else
+    Relationship:
+      type: object
+      properties:
+        is_following:
+          type: boolean
+        is_follow_requested:
+          type: boolean
+        is_followed_by:
+          type: boolean
+        is_blocked:
+          type: boolean
+        is_blocked_by:
+          type: boolean
+        is_muted:
+          type: boolean
+        is_close_friend:
+          type: boolean
+      required:
+      - is_blocked
+      - is_blocked_by
+      - is_close_friend
+      - is_follow_requested
+      - is_followed_by
+      - is_following
+      - is_muted
+    Report:
+      type: object
+      properties:
+        id:
+          type: string
+          readOnly: true
+        target_type:
+          allOf:
+          - $ref: '#/components/schemas/TargetTypeEnum'
+          readOnly: true
+        target_id:
+          type: string
+          readOnly: true
+        reason:
+          allOf:
+          - $ref: '#/components/schemas/ReasonEnum'
+          readOnly: true
+        details:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ReportStatusEnum'
+          readOnly: true
+        sla_due_at:
+          type: string
+          format: date-time
+          readOnly: true
+        is_overdue:
+          type: boolean
+          readOnly: true
+        resolution_note:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        resolved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - details
+      - id
+      - is_overdue
+      - reason
+      - resolution_note
+      - resolved_at
+      - sla_due_at
+      - status
+      - target_id
+      - target_type
+    ReportCreateRequest:
+      type: object
+      properties:
+        target_type:
+          $ref: '#/components/schemas/TargetTypeEnum'
+        target_id:
+          type: string
+          format: uuid
+        reason:
+          $ref: '#/components/schemas/ReasonEnum'
+        details:
+          type: string
+          maxLength: 1000
+      required:
+      - reason
+      - target_id
+      - target_type
+    ReportStatusEnum:
+      enum:
+      - open
+      - actioned
+      - dismissed
+      type: string
+      description: |-
+        * `open` - Open
+        * `actioned` - Actioned
+        * `dismissed` - Dismissed
+    RepostState:
+      type: object
+      properties:
+        reposted:
+          type: boolean
+        repost_count:
+          type: integer
+      required:
+      - repost_count
+      - reposted
+    ResendVerificationRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+      required:
+      - email
+    ResolveRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/ActionEnum'
+        notes:
+          type: string
+          maxLength: 1000
+      required:
+      - action
+    RoleEnum:
+      enum:
+      - user
+      - creator
+      - moderator
+      - admin
+      type: string
+      description: |-
+        * `user` - User
+        * `creator` - Creator
+        * `moderator` - Moderator
+        * `admin` - Admin
+    SaveRequestRequest:
+      type: object
+      properties:
+        collection_id:
+          type: string
+          format: uuid
+          nullable: true
+    SaveState:
+      type: object
+      properties:
+        saved:
+          type: boolean
+        save_count:
+          type: integer
+        collection_id:
+          type: string
+      required:
+      - save_count
+      - saved
+    SavedItem:
+      type: object
+      properties:
+        saved_at:
+          type: string
+          format: date-time
+        collection:
+          type: string
+        content:
+          $ref: '#/components/schemas/ContentPublic'
+      required:
+      - collection
+      - content
+      - saved_at
+    SecurityEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        ip_address:
+          type: string
+          nullable: true
+        user_agent:
+          type: string
+          maxLength: 300
+        metadata: {}
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - type
+    SignupRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        date_of_birth:
+          type: string
+          format: date
+        locale:
+          allOf:
+          - $ref: '#/components/schemas/LocaleEnum'
+          default: en
+        accept_terms:
+          type: boolean
+        accept_privacy:
+          type: boolean
+      required:
+      - accept_privacy
+      - accept_terms
+      - date_of_birth
+      - display_name
+      - email
+      - password
+    StateEnum:
+      enum:
+      - accepted
+      - pending
+      type: string
+      description: |-
+        * `accepted` - Accepted
+        * `pending` - Pending
+    SubdomainToggleRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+      required:
+      - enabled
+    TargetTypeEnum:
+      enum:
+      - content
+      - comment
+      - mehfil
+      type: string
+      description: |-
+        * `content` - Content
+        * `comment` - Comment
+        * `mehfil` - Mehfil
+    TypeEnum:
+      enum:
+      - signup
+      - login
+      - login_failed
+      - logout
+      - password_change
+      - password_reset
+      - email_change
+      - email_verified
+      - email_verification_sent
+      - onboarding_completed
+      - mfa_enabled
+      - mfa_disabled
+      - passkey_added
+      - passkey_removed
+      - session_revoked
+      - account_deactivated
+      - account_reactivated
+      - deletion_requested
+      - deletion_cancelled
+      - account_anonymized
+      - data_export_requested
+      - data_export_ready
+      - admin_action
+      type: string
+      description: |-
+        * `signup` - Signup
+        * `login` - Login
+        * `login_failed` - Failed login
+        * `logout` - Logout
+        * `password_change` - Password change
+        * `password_reset` - Password reset
+        * `email_change` - Email change
+        * `email_verified` - Email verified
+        * `email_verification_sent` - Email verification sent
+        * `onboarding_completed` - Onboarding completed
+        * `mfa_enabled` - MFA enabled
+        * `mfa_disabled` - MFA disabled
+        * `passkey_added` - Passkey added
+        * `passkey_removed` - Passkey removed
+        * `session_revoked` - Session revoked
+        * `account_deactivated` - Account deactivated
+        * `account_reactivated` - Account reactivated
+        * `deletion_requested` - Deletion requested
+        * `deletion_cancelled` - Deletion cancelled
+        * `account_anonymized` - Account anonymized
+        * `data_export_requested` - Data export requested
+        * `data_export_ready` - Data export ready
+        * `admin_action` - Admin action
+    UploadSignRequestRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/MediaKindEnum'
+        mime:
+          type: string
+          minLength: 1
+          maxLength: 100
+        size_bytes:
+          type: integer
+          minimum: 1
+        width:
+          type: integer
+          minimum: 1
+          nullable: true
+        height:
+          type: integer
+          minimum: 1
+          nullable: true
+        duration_ms:
+          type: integer
+          minimum: 0
+          nullable: true
+      required:
+      - kind
+      - mime
+      - size_bytes
+    UploadSignature:
+      type: object
+      properties:
+        asset_id:
+          type: string
+        provider:
+          type: string
+        upload_url:
+          type: string
+        method:
+          type: string
+        fields:
+          type: object
+          additionalProperties: {}
+        asset_key:
+          type: string
+        expires_at:
+          type: string
+      required:
+      - asset_id
+      - asset_key
+      - expires_at
+      - fields
+      - method
+      - provider
+      - upload_url
+    VerifyEmailRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        code:
+          type: string
+          minLength: 1
+          pattern: ^\d{6}$
+      required:
+      - code
+      - email
+    ViewState:
+      type: object
+      properties:
+        counted:
+          type: boolean
+        view_count:
+          type: integer
+      required:
+      - counted
+      - view_count
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: qalb_session
+servers:
+- url: https://qalbconverfy.zeaipc.in
+  description: Production

@@ -1,0 +1,211 @@
+# Changelog
+
+All notable changes to the QalbConverfy backend. Format: Keep a Changelog,
+dates in ISO 8601 (UTC).
+
+## [Unreleased] — M11
+
+### M11 — Sarvam AI integration
+- **Added** `apps/integrations/sarvam`: a dependency-free client (stdlib
+  transport, injectable for tests) for translate, text-to-speech,
+  speech-to-text and a chat call used for moderation hints.
+- **Added** cost control inside the client: daily call cap, monthly character
+  cap, retries only on 429/5xx with backoff and jitter, and a 7-day translation
+  cache keyed by a hash of (source, target, text).
+- **Added** endpoints `POST /ai/translate`, `POST /ai/speak` (audio/mpeg),
+  `POST /ai/moderate` (staff), `GET /ai/status` (staff, never the key).
+- **Added** graceful degradation: with the integration off or the key missing,
+  services return `None`, endpoints answer `503 ai_not_configured`, and nothing
+  in publishing depends on the AI path.
+- **Added** 24 tests with a fake transport: retries, caps, cache hits, key never
+  in `repr`, audio decoding, staff-only endpoints.
+
+### Known limitations (M11)
+- Only translate, TTS, STT and a chat hint are wired; dubbing and document AI
+  stay in Sarvam's own studio until a product flow needs them.
+- Speech output is streamed straight to the caller, not stored.
+- Caps are per process cache, so a multi-region deployment should move them to a
+  shared Redis (already the production cache).
+- No circuit breaker yet: a Sarvam outage costs one timeout per request.
+
+## [M10]
+
+### M10 — notifications and moderation
+- **Added** `apps/notifications`: `Notification`, `NotificationPreference`
+  (channels, quiet hours, digest), `PushDevice`, and a relay that turns M8
+  outbox rows into notifications every 30 s (idempotent, self-actions skipped,
+  dedupe keys).
+- **Added** quiet hours (windows that may wrap midnight), immediate/daily/weekly
+  digest, email via the existing mailer, and a push provider seam
+  (`LoggingPushProvider` shipped, `FCMPushProvider` raises until provisioned).
+- **Added** endpoints: inbox (cursor), unread filter, mark one/all read,
+  unread count, preferences, device register/remove.
+- **Added** `apps/moderation`: `Report` with a 3-hour SLA (`MODERATION_SLA_HOURS`),
+  `ModerationAction` with content snapshots, `Appeal`, plus staff queue, overdue
+  queue, resolve, appeal decisions and a public grievance-officer endpoint.
+- **Added** `flag_overdue_reports` (10 min) that stamps `flagged_overdue_at`
+  once, admin actions for urgent takedown, and audit events for every decision.
+- **Wired** follow and mention events into the outbox so they notify too.
+- **Added** 40 tests (relay, preferences, quiet hours, digest, SLA, overdue,
+  resolution actions, appeals, staff permissions, grievance).
+
+### Known limitations (M10)
+- Push delivery is a logged no-op until FCM credentials exist; the interface and
+  device registry are ready.
+- Digest emails are plain lists of notification types, not a designed template.
+- Blocking does not retroactively delete existing notifications.
+- Appeal window is reported as 15 days in the grievance payload; the enforcement
+  of that window is a product decision still open.
+
+## [M9]
+
+### M9 — feed, explore, search
+- **Added** `apps/discovery`: following feed (fan-out on read), trending score
+  in a Redis sorted set with a database fallback, hashtag pages, and search.
+- **Added** `GET /api/v1/feed/following`, `/feed/explore`,
+  `/hashtags/{key}/content`, `/search`.
+- **Added** `apps.discovery.redis_store`: `ZADD`/`ZREVRANGE` on Redis, with an
+  equivalent sorted-list implementation when the cache is not Redis (tests).
+- **Added** `apps.discovery.search_backends`: PostgreSQL full text +
+  `pg_trgm` shipped, Meilisearch/OpenSearch as an explicit, unimplemented
+  interface (`SEARCH_BACKEND` selects it).
+- **Added** migration `discovery.0001_search_indexes`: `pg_trgm` extension, GIN
+  indexes on `to_tsvector('simple', caption|title)` and trigram indexes on
+  `mehfils.handle` / `mehfils.name` (PostgreSQL only; SQLite skips).
+- **Added** first-page feed cache (60 s) invalidated when the author publishes.
+- **Added** `docs/PERFORMANCE.md` (real `EXPLAIN` output and index rationale)
+  and `loadtest/discovery.js` (k6).
+- **Added** 30 tests across feed, trending, search and hashtags.
+
+### Known limitations (M9)
+- Fan-out is on read; a Mehfil with a very large follower base will need the
+  fan-out-on-write timeline the selectors are already shaped for.
+- Only the first feed page is cached, and only the author's own cache is
+  invalidated on publish (followers see new posts within 60 s by TTL).
+- Trending covers the last 7 days and the newest 2000 published posts per
+  refresh; older content is reachable through profiles, hashtags and search.
+- Search ranking is PostgreSQL-only; on SQLite it is a substring match, which is
+  why the ranking test is skipped there.
+- Meilisearch/OpenSearch is an interface, not an implementation.
+
+## [M8]
+
+### M8 — engagement
+- **Added** `apps/engagement`: `Like`, `Comment` (one level of replies, pin,
+  15-minute edit window, soft delete), `CommentLike`, `Collection` + `Save`,
+  `Repost`, `OutboxEvent`, `PendingView`.
+- **Added** endpoints: like/unlike, likers, comment create/list/edit/delete/pin,
+  comment like, save/unsave, collections, repost/unrepost, view counting,
+  saved list.
+- **Added** Redis-backed view counting with a 24 h dedupe per Mehfil or
+  anonymous fingerprint, flushed into `Content.view_count` by a Celery beat
+  task every minute (`apps.engagement.tasks.flush_view_counts`).
+- **Added** the transactional outbox: every engagement action writes an
+  `OutboxEvent` in the same transaction, ready for the M10 notification relay.
+- **Fixed**: the first `Repost` constraint referenced `content__mehfil` — Django
+  forbids joined fields in `CheckConstraint`, which broke every migration run.
+  The rule now lives in the service with a test, and the model documents why.
+- **Fixed**: the comment non-empty `CheckConstraint` blocked soft deletion; it is
+  now conditional (`deleted_at IS NOT NULL OR text != ''`).
+- **Added** 72 tests, including a real concurrency test (skipped on SQLite,
+  runs on PostgreSQL) proving two simultaneous likes produce one row.
+
+### Known limitations (M8)
+- View counts are approximate by design: a crash between the database write and
+  the cache delete can over-count (documented in the service), never under-count.
+- `flush_view_counts` walks `PendingView` rows one by one; fine for thousands of
+  active posts, batch it if a post goes viral.
+- Outbox rows are written but not consumed until M10.
+- Comment pagination is cursor based on top-level comments; a thread with very
+  many replies returns all of them (capped later if needed).
+
+## [M7]
+
+### M7 — social graph
+- **Added** `apps/social`: `Follow` (accepted/pending), `Block`, `Mute`,
+  `CloseFriend` (Qalb Circles), with unique-pair and no-self-follow constraints.
+- **Added** `Mehfil.visibility` (public/private) and denormalised
+  `followers_count` / `following_count`, moved with `F()` expressions and
+  reconciled hourly by `apps.social.tasks.reconcile_social_counters`.
+- **Added** endpoints: follow/unfollow, followers/following lists,
+  relationship, follow requests (list/approve/reject), block/unblock,
+  mute/unmute, close-friend add/remove, my close friends.
+- **Added** the M7 visibility implementation behind
+  `CONTENT_VISIBILITY_HOOK` (`apps/social/visibility.py`): followers,
+  close-friends, private Mehfils and blocks now decide what content is readable.
+- **Fixed** `apps.content.selectors.visible_content` so the hook receives the
+  whole published set; it previously pre-filtered to public-or-own, which made
+  followers-only posts unreachable.
+- **Fixed** the Mehfil ID trigger disappearing on SQLite: Django rebuilds tables
+  for `ALTER TABLE`, which drops triggers, so `0005_restore_mehfil_id_trigger`
+  re-creates it on both vendors. Repeat that migration after any future rebuild.
+- **Added** 56 tests (models, services, endpoints, table-driven visibility
+  matrix), follow rate limiting (120/hour/account).
+
+### Known limitations (M7)
+- Follower/following lists are cursor paginated but not cached; fine at current
+  sizes, revisit with Redis if a Mehfil crosses ~100k followers.
+- Mute affects nothing yet — feeds arrive in M9.
+- Blocking does not retroactively delete notifications; M10 will filter them.
+
+## [M5 and M6]
+
+### M5 — hardening
+- **Fixed**: the PostgreSQL `mehfil_id` immutability trigger now raises with
+  `ERRCODE = 'integrity_constraint_violation'` (SQLSTATE 23000), so psycopg
+  raises `IntegrityError` instead of `ProgrammingError`. `0003` applies the
+  corrected function to databases that already ran `0002`.
+- **Added**: `apps/accounts/tests/test_adapters.py` — 26 tests, 100 % line
+  coverage of `apps/accounts/adapters.py` (was 47 %). Fixing them surfaced a
+  real bug: `AccountAdapter.save_user` crashed when allauth passed no form.
+- **Added**: `TRUST_X_FORWARDED_FOR` and `TRUSTED_PROXY_COUNT`; the client IP is
+  now taken from the right-hand side of `X-Forwarded-For`, so a spoofed
+  left-most value cannot reset a rate-limit bucket. Used by the auth limiter,
+  DRF throttles (`apps.common.throttling`), `SecurityEvent`, `LoginSession` and
+  `ConsentRecord`.
+- **Added**: `docs/FRONTEND_PROXY.md` (Next.js rewrites, env, CSRF flow, cookie
+  rules) and `tests/test_throttle_redis.py` (real-Redis throttle tests, skipped
+  without a reachable Redis).
+- **Changed**: CI is now four jobs — static quality, SQLite tests, PostgreSQL 16
+  + Redis 7 tests, and a Docker build — and runs `makemigrations --check` and
+  `spectacular --validate`.
+
+### M6 — content
+- **Added** `apps/media`: `MediaAsset`, provider abstraction
+  (`apps/media/storage.py`) with Cloudinary signed uploads and S3-compatible
+  presigned PUT (SigV4, no boto3), `POST /api/v1/uploads/sign`.
+- **Added** `apps/content`: `Content` (post, loop, video, story, community),
+  `ContentMedia`, `Hashtag`/`ContentHashtag`, `ContentMention`, `Playlist`/
+  `PlaylistItem`; per-kind validation; Unicode-aware hashtag and mention
+  parsing; scheduling and story expiry tasks; `transcode_media` stub.
+- **Added** content API: create (idempotent), detail, list by Mehfil (cursor),
+  update, publish, soft delete, drafts.
+- **Added** 118 tests across media and content, including `assertNumQueries`
+  style checks that caught a real N+1 on media assets.
+
+### Known limitations
+- **Video transcoding / HLS is not implemented.** `apps.content.tasks.transcode_media`
+  raises `NotImplementedError` on purpose; `ContentMedia.processing_state` and
+  `renditions` exist for the future pipeline.
+- **Upload verification is metadata-based.** The API proves the asset row
+  belongs to the caller and respects the limits recorded at sign time; it does
+  not HEAD the object on the provider (no webhook yet).
+- **Visibility beyond `public`/`private` is modelled but not enforced for other
+  viewers** — followers and close-friends rules land with the M7 social graph
+  through `CONTENT_VISIBILITY_HOOK`.
+- **S3 signing is unit-tested for structure and determinism**, not against a
+  live bucket.
+- **Playlists have no HTTP endpoints yet.**
+- **`followers_count` / `following_count` reconciliation** and the engagement
+  counters (M8) are not built; the `Content` counter columns exist and default
+  to 0.
+- **Moderation, notifications, feeds, search** are M7-M10.
+
+## [M1–M4] — foundation
+- M1: split settings, Docker/compose, CI, health probes, structured logging.
+- M2: email-first accounts, allauth headless (password, login-by-code, reset,
+  TOTP, recovery codes, passkeys, Google), device sessions, security events,
+  consent, 30-day deletion with anonymisation, data export.
+- M3: Mehfils — Luhn 15-digit immutable IDs, handle rules with 90-day
+  reservation, subdomain eligibility, cached public API with ETag.
+- M4: OpenAPI schema, `docs/API.md`, `seed_demo` command, load-test notes.

@@ -1,0 +1,132 @@
+[project]
+name = "qalbconverfy-backend"
+version = "0.1.0"
+description = "QalbConverfy backend (Instagram + YouTube hybrid social platform) by ZEAIPC"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=5.2,<5.3",
+    "djangorestframework>=3.16,<4",
+    "drf-spectacular>=0.28,<0.31",
+    "django-allauth>=65.10,<66",
+    "fido2>=2.0,<3",
+    "celery>=5.4,<6",
+    "redis>=5.2,<7",
+    "psycopg[binary,pool]>=3.2,<4",
+    "whitenoise>=6.8,<7",
+    "django-anymail>=13,<16",
+    "argon2-cffi>=23.1,<26",
+    "structlog>=25.1",
+    "sentry-sdk>=2.20,<3",
+    "gunicorn>=23,<24",
+    "uvicorn>=0.34,<0.40",
+    "channels>=4.2,<5",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-django>=4.9",
+    "pytest-cov>=6",
+    "factory-boy>=3.3",
+    "freezegun>=1.5",
+    "ruff>=0.9",
+    "mypy>=1.14",
+    "django-stubs[compatible-mypy]>=5.1",
+    "djangorestframework-stubs>=3.15",
+    "bandit[toml]>=1.8",
+    "pip-audit>=2.8",
+    "pre-commit>=4",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+pythonpath = ["."]
+python_files = ["test_*.py"]
+testpaths = ["tests", "apps"]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "-ra",
+    "--cov=apps",
+    "--cov=config",
+    "--cov-report=term-missing:skip-covered",
+    "--cov-fail-under=90",
+]
+filterwarnings = [
+    "error::DeprecationWarning:allauth.*",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["apps", "config"]
+omit = [
+    "*/migrations/*",
+    "*/tests/*",
+    "config/asgi.py",
+    "config/wsgi.py",
+    "config/celery.py",
+    # Environment wiring: exercised by `manage.py check --deploy` in CI, not by unit tests.
+    "config/settings/*",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "DJ", "S", "RUF", "SIM", "PT"]
+ignore = [
+    "S101",
+    "RUF001",
+    "RUF002",
+    "RUF003",
+    # Django settings/views are class attributes by design (dicts, lists).
+    "RUF012",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "PT"]
+"apps/*/tests/*" = ["S", "PT"]
+"config/settings/test.py" = ["S105", "S106"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["apps", "config"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+# Django's plugin gives the ORM and DRF real types; strict mode is deliberately
+# off because DRF's request.user is `User | AnonymousUser` by design and every
+# view narrows it with permission_classes.
+check_untyped_defs = true
+disallow_untyped_defs = false
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_configs = true
+warn_unreachable = true
+warn_return_any = false
+show_error_codes = true
+exclude = ["migrations/"]
+
+[[tool.mypy.overrides]]
+module = ["allauth.*", "drf_spectacular.*", "celery.*", "kombu.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["*.migrations.*", "config.settings.*", "tests.*", "apps.*.tests.*"]
+ignore_errors = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"
+
+[tool.bandit]
+exclude_dirs = ["tests", "migrations", ".venv"]
+skips = ["B101"]
+
+[tool.bandit.assert_used]
+skips = ["*/tests/*", "*/test_*.py"]
