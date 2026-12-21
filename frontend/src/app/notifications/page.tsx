@@ -17,48 +17,49 @@ const copy: Record<string, string> = {
   mention: "ne aapko mention kiya",
 };
 
+const tint: Record<string, string> = {
+  like: "bg-magenta-500/10 text-magenta-600",
+  comment: "bg-brand-500/10 text-brand-600",
+  follow: "bg-violet-500/10 text-violet-700",
+  mention: "bg-brand-500/10 text-brand-600",
+};
+
 export default async function NotificationsPage() {
   const { cookieHeader } = await requireViewer();
   const [inbox, unread] = await Promise.all([
     serverApi<Page<Notification>>("/api/v1/me/notifications", cookieHeader),
     serverApi<{ unread: number }>("/api/v1/me/notifications/unread-count", cookieHeader),
   ]);
+  const items = inbox?.results ?? [];
 
   return (
-    <div className="flex min-h-screen">
+    <div className="social-page flex">
       <Nav />
-      <main className="mx-auto w-full max-w-2xl px-4 pb-24 pt-6 md:pb-10">
-        <header className="mb-5 flex items-baseline justify-between">
-          <h1 className="font-display text-2xl">Notifications</h1>
-          <span className="rounded-full bg-parchment px-2.5 py-1 text-xs text-inkSoft">
+      <main className="mx-auto w-full max-w-[640px] px-3 pb-28 pt-4 lg:pb-8">
+        <header className="mb-3 flex items-center justify-between px-1">
+          <h1 className="text-lg font-extrabold tracking-tight">Notifications</h1>
+          <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-muted ring-1 ring-line">
             {unread?.unread ?? 0} unread
           </span>
         </header>
 
         <ul className="space-y-2">
-          {(inbox?.results ?? []).map((item) => (
-            <li
-              key={item.id}
-              className={`flex items-start gap-3 rounded-xl border border-line p-3 text-sm ${
-                item.read_at ? "bg-white/60" : "bg-white"
-              }`}
-            >
-              <span className="mt-0.5 grid h-8 w-8 place-items-center rounded-full bg-parchment text-xs font-semibold">
+          {items.map((item) => (
+            <li key={item.id} className={`social-card flex items-start gap-3 p-3.5 ${item.read_at ? "opacity-70" : ""}`}>
+              <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold ${tint[item.type] ?? "bg-slate-100 text-slate-600"}`}>
                 {(item.actor?.name ?? "Q").slice(0, 1).toUpperCase()}
               </span>
-              <div className="min-w-0">
-                <p>
-                  <Link href={`/u/${item.actor?.handle ?? ""}`} className="font-medium hover:underline">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm">
+                  <Link href={`/u/${item.actor?.handle ?? ""}`} className="font-semibold hover:underline">
                     {item.actor?.name ?? "Kisi ne"}
                   </Link>{" "}
-                  {copy[item.type] ?? item.type}
+                  <span className="text-slate-600">{copy[item.type] ?? item.type}</span>
                 </p>
-                <p className="text-xs text-inkSoft/60">
-                  {new Date(item.created_at).toLocaleString()}
-                </p>
+                <p className="text-[11px] text-muted">{new Date(item.created_at).toLocaleString("en-IN")}</p>
               </div>
               {item.content_id ? (
-                <Link href={`/p/${item.content_id}`} className="ml-auto text-xs text-rose hover:underline">
+                <Link href={`/p/${item.content_id}`} className="btn-ghost rounded-lg px-2.5 py-1 text-[11px] font-medium">
                   Dekho
                 </Link>
               ) : null}
@@ -66,8 +67,8 @@ export default async function NotificationsPage() {
           ))}
         </ul>
 
-        {!(inbox?.results ?? []).length ? (
-          <p className="rounded-2xl border border-dashed border-line bg-white/60 p-10 text-center text-sm text-inkSoft">
+        {!items.length ? (
+          <p className="social-card p-10 text-center text-sm text-muted">
             Abhi koi notification nahi. Jab koi like ya comment karega, yahan dikhega.
           </p>
         ) : null}

@@ -2,57 +2,117 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --ink: #0f1b2d;
-  --ivory: #faf6ef;
-  --marigold: #e8a33d;
-  --rose: #c2455b;
-  --emerald: #1f7a5c;
-}
+:root { color-scheme: light; }
 
-html,
+html, body { min-height: 100%; }
+
 body {
-  background: var(--ivory);
-  color: var(--ink);
+  margin: 0;
+  min-width: 320px;
+  background: #f8fafc;
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
-/* A quiet geometric arch, borrowed from Mughal jaali screens: used as a
-   section divider so the layout reads as ours, not as a generic feed. */
-.jaali {
-  background-image: radial-gradient(circle at 1px 1px, rgba(15, 27, 45, 0.12) 1px, transparent 0);
-  background-size: 14px 14px;
+/* The page glows are the reference's signature: a blue wash top-left and a
+   magenta wash right, quiet enough to keep white cards crisp. */
+.social-page {
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgb(37 99 235 / 7%), transparent 32rem),
+    radial-gradient(ellipse at 100% 35%, rgb(214 36 159 / 6%), transparent 30rem),
+    #f8fafc;
 }
 
-.arch-top {
-  border-top-left-radius: 999px 220px;
-  border-top-right-radius: 999px 220px;
+.social-card {
+  border-radius: 18px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 6%);
 }
 
-[dir="rtl"] .flip {
-  transform: scaleX(-1);
+.btn-brand {
+  border: 0;
+  color: #fff;
+  background-image: linear-gradient(105deg, #1688ff 0%, #6447f5 54%, #d52bbb 100%);
+  box-shadow: 0 12px 26px rgb(91 73 232 / 25%);
+  transition: filter 160ms ease, transform 160ms ease;
+}
+.btn-brand:hover:not(:disabled) { filter: brightness(1.06); }
+.btn-brand:disabled { opacity: .45; box-shadow: none; }
+
+.btn-ghost {
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #0f172a;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+.btn-ghost:hover { background: #f1f5f9; }
+
+.brand-ring {
+  padding: 2px;
+  background-image: linear-gradient(135deg, #1688ff, #6447f5 55%, #d52bbb);
 }
 
-.urdu {
-  font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
-  line-height: 2.1;
+/* Dark pill navigation, as in the reference, but one consistent radius. */
+.brand-nav {
+  border-radius: 20px;
+  border: 1px solid rgb(151 166 255 / 22%);
+  background-image: linear-gradient(110deg, rgb(14 25 51 / 97%), rgb(33 19 62 / 97%), rgb(48 17 51 / 97%));
+  box-shadow: 0 14px 40px rgb(2 7 22 / 48%), 0 0 24px rgb(66 99 255 / 12%);
+  backdrop-filter: blur(18px);
+}
+.brand-nav__item { color: #b7c8e8; border-radius: 16px; transition: color 160ms, background 160ms; }
+.brand-nav__item:hover { color: #fff; background: rgb(59 130 246 / 14%); }
+.brand-nav__item--active {
+  color: #fff;
+  background-image: linear-gradient(135deg, #2563eb 0%, #7c3aed 58%, #d6249f 100%);
+  box-shadow: 0 5px 18px rgb(67 92 255 / 35%);
 }
 
-.skeleton {
-  background: linear-gradient(90deg, #efe7da 25%, #f7f1e6 37%, #efe7da 63%);
-  background-size: 400% 100%;
-  animation: shimmer 1.4s ease infinite;
+/* Auth screens: dark gradient with two blurred brand blobs. */
+.auth-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  overflow: hidden;
+  background-image:
+    radial-gradient(ellipse at 18% 18%, rgb(34 121 255 / 20%), transparent 34rem),
+    radial-gradient(ellipse at 86% 82%, rgb(193 38 209 / 19%), transparent 32rem),
+    linear-gradient(145deg, #090d1b 8%, #10152a 55%, #0c1020 100%);
+}
+.auth-page::before, .auth-page::after {
+  position: absolute; z-index: -1; width: 18rem; aspect-ratio: 1; border-radius: 9999px;
+  content: ""; filter: blur(90px); opacity: .3; pointer-events: none;
+}
+.auth-page::before { top: -9rem; left: -7rem; background: #168bff; }
+.auth-page::after { right: -7rem; bottom: -10rem; background: #cb22c7; }
+
+.auth-input {
+  border: 1px solid #d7dced;
+  background: #fbfcff;
+  color: #151a2e;
+  transition: border-color 160ms, box-shadow 160ms, background 160ms;
+}
+.auth-input:focus { border-color: #438dff; background: #fff; box-shadow: 0 0 0 4px rgb(67 141 255 / 13%); outline: none; }
+
+.brand-visual {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-image:
+    radial-gradient(circle at 50% 36%, rgb(29 164 255 / 28%), transparent 40%),
+    linear-gradient(150deg, #111b3a 0%, #211345 56%, #301039 100%);
 }
 
-@keyframes shimmer {
-  0% { background-position: 100% 50%; }
-  100% { background-position: 0 50%; }
-}
+::selection { background: #7c3aed; color: #fff; }
+:focus-visible { outline: 3px solid #53b9ff; outline-offset: 3px; }
 
-:focus-visible {
-  outline: 2px solid var(--marigold);
-  outline-offset: 2px;
-}
+.skeleton { background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%); background-size: 400% 100%; animation: shimmer 1.4s ease infinite; }
+@keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
 
-@media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
-}
+.urdu { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif; line-height: 2.1; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

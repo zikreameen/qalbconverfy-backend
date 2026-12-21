@@ -3,7 +3,29 @@
 All notable changes to the QalbConverfy backend. Format: Keep a Changelog,
 dates in ISO 8601 (UTC).
 
-## [Unreleased] — M12.2
+## [Unreleased] — M12.3
+
+### M12.3 — UI aligned to the QalbConverfy reference design
+- **Reworked** the whole frontend onto the reference visual language, but
+  consistent: `#f8fafc` page with blue/magenta radial washes, white cards at an
+  18px radius with a 1px `#e2e8f0` border and a soft shadow.
+- **Added** the brand gradient (azure `#1688ff` -> violet `#6447f5` -> magenta
+  `#d52bbb`, taken from the logo) for primary buttons, active navigation and
+  avatar rings; dark pill navigation (`brand-nav`) on desktop and mobile.
+- **Added** `StoryRail` (gradient-ring stories from real story content) and
+  `RightRail` (trending hashtags computed from explore data, plus an about card).
+- **Rebuilt** `PostCard`: 40px avatar ring, `@handle` + time, hashtag/mention
+  links, media with a dark letterbox, like/comment/share/save bar with optimistic
+  toggles (`PostActions`), and a "Baatein dekho" footer link.
+- **Rebuilt** the auth screens as a split card on the dark gradient
+  (`auth-page` + `brand-visual`), with light inputs and a 4px focus ring.
+- **Rebuilt** profile (cover + overlapping avatar + follower counts + tabs),
+  notifications (tinted icon chips), settings, moderation queue and post detail.
+- **Added** `/hashtag/[key]` so caption and rail hashtags resolve instead of 404.
+- **Removed** the earlier ivory/marigold palette and the `arch-top` motif; one
+  radius scale (12/16/18px) and one shadow scale now.
+
+## [M12.2]
 
 ### M12.2 — dependency security fix (Vercel deploy unblocked)
 - **Fixed** Vercel refusing the deployment with "Vulnerable version of Next.js

@@ -48,10 +48,8 @@ export function FollowButton({
       type="button"
       onClick={toggle}
       disabled={busy}
-      className={`rounded-full px-5 py-2 text-sm transition disabled:opacity-50 ${
-        following || requested
-          ? "border border-line bg-white text-ink"
-          : "bg-rose text-ivory hover:brightness-95"
+      className={`rounded-xl px-5 py-2 text-sm font-semibold transition disabled:opacity-50 ${
+        following || requested ? "btn-ghost" : "btn-brand"
       }`}
     >
       {following ? t.following : requested ? t.requested : t.follow}

@@ -44,16 +44,16 @@ export default function ModerationPage() {
   }
 
   return (
-    <div className="flex min-h-screen">
+    <div className="social-page flex">
       <Nav />
-      <main className="mx-auto w-full max-w-3xl px-4 pb-24 pt-6 md:pb-10">
-        <h1 className="font-display text-2xl">Moderation queue</h1>
+      <main className="mx-auto w-full max-w-[720px] px-3 pb-28 pt-4 lg:pb-8">
+        <h1 className="px-1 text-lg font-extrabold tracking-tight">Moderation queue</h1>
         <p className="mb-5 text-xs text-inkSoft/70">
           IT Rules: har report ka 3-ghante ka SLA. Overdue sabse upar.
         </p>
 
         {denied ? (
-          <p className="rounded-2xl border border-line bg-white p-8 text-center text-sm text-inkSoft">
+          <p className="social-card p-8 text-center text-sm text-muted">
             Ye page sirf staff ke liye hai.
           </p>
         ) : null}
@@ -62,12 +62,12 @@ export default function ModerationPage() {
           {reports.map((report) => (
             <li
               key={report.id}
-              className={`rounded-xl border p-4 text-sm ${
-                report.is_overdue ? "border-rose/40 bg-rose/5" : "border-line bg-white"
+              className={`social-card p-4 text-sm ${
+                report.is_overdue ? "ring-1 ring-magenta-500/40" : ""
               }`}
             >
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-parchment px-2 py-0.5 text-[11px] uppercase tracking-wider">
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                   {report.target_type}
                 </span>
                 <span className="font-medium">{report.reason}</span>
@@ -81,7 +81,7 @@ export default function ModerationPage() {
                   type="button"
                   disabled={busy}
                   onClick={() => resolve(report.id, "remove_content")}
-                  className="rounded-full bg-rose px-4 py-1.5 text-xs text-ivory disabled:opacity-40"
+                  className="btn-brand rounded-lg px-4 py-1.5 text-xs font-semibold"
                 >
                   Remove content
                 </button>
@@ -89,7 +89,7 @@ export default function ModerationPage() {
                   type="button"
                   disabled={busy}
                   onClick={() => resolve(report.id, "none")}
-                  className="rounded-full border border-line px-4 py-1.5 text-xs disabled:opacity-40"
+                  className="btn-ghost rounded-lg px-4 py-1.5 text-xs font-medium"
                 >
                   Dismiss
                 </button>
@@ -99,7 +99,7 @@ export default function ModerationPage() {
         </ul>
 
         {!denied && !reports.length ? (
-          <p className="rounded-2xl border border-dashed border-line bg-white/60 p-10 text-center text-sm text-inkSoft">
+          <p className="social-card p-10 text-center text-sm text-muted">
             Queue khaali hai. Achhi khabar.
           </p>
         ) : null}

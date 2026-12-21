@@ -1,99 +1,135 @@
 import Link from "next/link";
 
+import { PostActions } from "@/components/PostActions";
 import type { Content } from "@/lib/api";
 
 function timeAgo(iso: string | null): string {
-  if (!iso) return "just now";
+  if (!iso) return "abhi";
   const seconds = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
-  const units: [number, string][] = [
-    [60, "s"],
-    [3600, "m"],
-    [86400, "h"],
-    [604800, "d"],
-  ];
   if (seconds < 60) return `${seconds}s`;
-  for (let i = 0; i < units.length; i += 1) {
-    const [limit, suffix] = units[i];
-    if (seconds < limit) {
-      const divisor = i === 0 ? 1 : units[i - 1][0];
-      return `${Math.floor(seconds / divisor)}${suffix}`;
-    }
-  }
-  return new Date(iso).toLocaleDateString();
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
+  if (seconds < 604800) return `${Math.floor(seconds / 86400)}d`;
+  return new Date(iso).toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+}
+
+/** Captions keep their hashtags and mentions clickable, like the reference. */
+function Caption({ text }: { text: string }) {
+  const parts = text.split(/(\s+)/);
+  return (
+    <>
+      {parts.map((part, index) => {
+        if (part.startsWith("#") && part.length > 1) {
+          return (
+            <Link key={index} href={`/hashtag/${part.slice(1).toLowerCase()}`} className="font-medium text-violet-700 hover:underline">
+              {part}
+            </Link>
+          );
+        }
+        if (part.startsWith("@") && part.length > 1) {
+          return (
+            <Link key={index} href={`/u/${part.slice(1).toLowerCase()}`} className="font-medium text-brand-600 hover:underline">
+              {part}
+            </Link>
+          );
+        }
+        return <span key={index}>{part}</span>;
+      })}
+    </>
+  );
 }
 
 export function PostCard({ content }: { content: Content }) {
   const isUrdu = content.language === "ur";
-  const first = content.media?.[0];
+  const media = content.media ?? [];
+  const [first, ...rest] = media;
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
-      <header className="flex items-center gap-3 px-4 pt-4">
-        <Link
-          href={`/u/${content.mehfil.handle}`}
-          className="grid h-10 w-10 place-items-center rounded-full bg-parchment text-sm font-semibold text-ink"
-        >
-          {content.mehfil.name.slice(0, 1).toUpperCase()}
+    <article className="social-card w-full overflow-hidden">
+      <header className="flex items-center gap-3 px-4 py-3">
+        <Link href={`/u/${content.mehfil.handle}`} className="flex min-w-0 flex-1 items-center gap-3">
+          <span className="brand-ring grid h-11 w-11 shrink-0 place-items-center rounded-full">
+            <span className="grid h-[38px] w-[38px] place-items-center overflow-hidden rounded-full bg-white text-sm font-bold text-ink">
+              {content.mehfil.avatar_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={content.mehfil.avatar_url} alt="" className="h-full w-full object-cover" />
+              ) : (
+                content.mehfil.name.slice(0, 1).toUpperCase()
+              )}
+            </span>
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-semibold text-ink">@{content.mehfil.handle}</span>
+            <span className="block truncate text-xs text-muted">
+              {content.mehfil.name} · {timeAgo(content.published_at)}
+            </span>
+          </span>
         </Link>
-        <div className="min-w-0">
-          <Link href={`/u/${content.mehfil.handle}`} className="block truncate text-sm font-semibold">
-            {content.mehfil.name}
-          </Link>
-          <p className="text-xs text-inkSoft/70">
-            @{content.mehfil.handle} · {timeAgo(content.published_at)}
-          </p>
-        </div>
-        <span className="ml-auto rounded-full bg-parchment px-2 py-0.5 text-[10px] uppercase tracking-wider text-inkSoft">
+        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
           {content.kind}
         </span>
       </header>
 
       {content.caption ? (
-        <p className={`whitespace-pre-line px-4 py-3 text-[15px] leading-relaxed ${isUrdu ? "urdu text-right" : ""}`}>
-          {content.caption}
+        <p className={`whitespace-pre-line px-4 pb-3 text-[15px] leading-relaxed text-ink ${isUrdu ? "urdu text-right" : ""}`}>
+          <Caption text={content.caption} />
         </p>
       ) : null}
 
       {first ? (
-        <div className="border-y border-line bg-parchment/40">
-          {first.type === "video" ? (
-            <video
-              className="max-h-[520px] w-full bg-black object-contain"
-              src={first.url}
-              poster={first.thumbnail_url ?? undefined}
-              controls
-              playsInline
-              preload="metadata"
-            />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={first.url}
-              alt={content.caption.slice(0, 80) || "QalbConverfy post"}
-              className="max-h-[560px] w-full object-cover"
-              loading="lazy"
-            />
-          )}
+        <div className="px-3">
+          <div className="overflow-hidden rounded-2xl bg-slate-950">
+            {first.type === "video" ? (
+              <video
+                className="max-h-[560px] w-full object-contain"
+                src={first.url}
+                poster={first.thumbnail_url ?? undefined}
+                controls
+                playsInline
+                preload="metadata"
+              />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={first.url}
+                alt={content.caption.slice(0, 80) || "QalbConverfy post"}
+                className="max-h-[600px] w-full object-cover"
+                loading="lazy"
+              />
+            )}
+          </div>
+          {rest.length ? (
+            <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+              {rest.slice(0, 2).map((item) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={item.url} src={item.url} alt="" className="h-40 w-full rounded-xl object-cover" loading="lazy" />
+              ))}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
-      <footer className="flex items-center gap-5 px-4 py-3 text-sm text-inkSoft">
-        <span aria-label="likes">♡ {content.like_count}</span>
-        <span aria-label="comments">◌ {content.comment_count}</span>
-        <span aria-label="saves">⌑ {content.save_count}</span>
-        <Link href={`/p/${content.id}`} className="ml-auto text-xs text-rose hover:underline">
-          Open
+      <PostActions
+        contentId={content.id}
+        likeCount={content.like_count}
+        commentCount={content.comment_count}
+        saveCount={content.save_count}
+      />
+
+      <div className="border-t border-line px-4 py-2">
+        <Link href={`/p/${content.id}`} className="text-xs font-medium text-brand-600 hover:underline">
+          Baatein dekho ({content.comment_count})
         </Link>
-      </footer>
+      </div>
     </article>
   );
 }
 
 export function PostSkeleton() {
   return (
-    <div className="rounded-2xl border border-line bg-white p-4">
+    <div className="social-card p-4">
       <div className="flex items-center gap-3">
-        <div className="skeleton h-10 w-10 rounded-full" />
+        <div className="skeleton h-11 w-11 rounded-full" />
         <div className="flex-1 space-y-2">
           <div className="skeleton h-3 w-32 rounded" />
           <div className="skeleton h-2.5 w-20 rounded" />
@@ -101,7 +137,7 @@ export function PostSkeleton() {
       </div>
       <div className="skeleton mt-4 h-3 w-full rounded" />
       <div className="skeleton mt-2 h-3 w-4/5 rounded" />
-      <div className="skeleton mt-4 h-40 w-full rounded-xl" />
+      <div className="skeleton mt-4 h-56 w-full rounded-2xl" />
     </div>
   );
 }

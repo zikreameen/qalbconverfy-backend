@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -48,130 +49,88 @@ export default function SignupPage() {
       await api("/_allauth/browser/v1/auth/login", { json: { email: form.email, password: form.password } });
       router.push("/home");
       router.refresh();
-    } catch (failure) {
-      setError(failure instanceof ApiFailure ? "Code galat ya expire ho gaya." : "Verify nahi hua.");
+    } catch {
+      setError("Code galat ya expire ho gaya.");
     } finally {
       setBusy(false);
     }
   }
 
-  if (step === "verify") {
-    return (
-      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-12">
-        <h1 className="font-display text-3xl">Email verify karo</h1>
-        <p className="mt-2 text-sm text-inkSoft">
-          Humne <strong>{form.email}</strong> par 6-digit code bheja hai (10 minute ke liye valid).
-        </p>
-        <form onSubmit={verify} className="mt-8 space-y-4">
-          <input
-            inputMode="numeric"
-            pattern="[0-9]{6}"
-            maxLength={6}
-            required
-            value={code}
-            onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-            aria-label="Verification code"
-            className="w-full rounded-xl border border-line bg-white px-3 py-3 text-center text-2xl tracking-[0.4em]"
-          />
-          {error ? <p className="text-sm text-rose">{error}</p> : null}
-          <button
-            type="submit"
-            disabled={busy || code.length !== 6}
-            className="w-full rounded-full bg-ink py-3 text-sm text-ivory disabled:opacity-50"
-          >
-            {busy ? "Verifying…" : "Verify aur sign in"}
-          </button>
-        </form>
-      </main>
-    );
-  }
-
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-12">
-      <Link href="/" className="mb-8 block font-display text-2xl">
-        Qalb<span className="italic text-rose">Converfy</span>
-      </Link>
-      <h1 className="font-display text-3xl">Apna Mehfil banao</h1>
-      <p className="mt-2 text-sm text-inkSoft">Email, ek naam aur apni zubaan — bas.</p>
-
-      <form onSubmit={createAccount} className="mt-8 space-y-4">
-        <input
-          type="email"
-          required
-          autoComplete="email"
-          placeholder="Email"
-          value={form.email}
-          onChange={(event) => update("email", event.target.value)}
-          className="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm"
-        />
-        <input
-          type="password"
-          required
-          minLength={10}
-          autoComplete="new-password"
-          placeholder="Password (10+ characters)"
-          value={form.password}
-          onChange={(event) => update("password", event.target.value)}
-          className="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm"
-        />
-        <input
-          type="text"
-          required
-          maxLength={60}
-          placeholder="Naam (jaise Arman Ansari)"
-          value={form.display_name}
-          onChange={(event) => update("display_name", event.target.value)}
-          className="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm"
-        />
-        <div>
-          <label htmlFor="dob" className="mb-1 block text-xs uppercase tracking-wider text-inkSoft/70">
-            Date of birth (13+ only)
-          </label>
-          <input
-            id="dob"
-            type="date"
-            required
-            value={form.date_of_birth}
-            onChange={(event) => update("date_of_birth", event.target.value)}
-            className="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm"
-          />
+    <main className="auth-page flex items-center justify-center px-4 py-10">
+      <div className="social-card grid w-full max-w-4xl overflow-hidden md:grid-cols-[0.85fr_1.15fr]">
+        <div className="brand-visual hidden flex-col justify-between p-8 md:flex">
+          <Link href="/" className="flex items-center gap-3">
+            <Image src="/brand/logo-256.png" alt="" width={48} height={48} className="h-12 w-12" />
+            <span className="text-lg font-extrabold text-white">
+              Qalb<span className="bg-brand bg-clip-text text-transparent">Converfy</span>
+            </span>
+          </Link>
+          <ul className="space-y-3 text-sm text-slate-200">
+            <li>Qalb Circles — sirf apno ke liye feed</li>
+            <li>Zubaan Bridge — apni zubaan mein likho</li>
+            <li>Sukoon Mode — koi algorithm nahi</li>
+          </ul>
+          <p className="text-[11px] uppercase tracking-[0.18em] text-slate-400">ZEAIPC</p>
         </div>
-        <label className="flex items-start gap-2 text-xs text-inkSoft">
-          <input
-            type="checkbox"
-            required
-            checked={form.accept_terms}
-            onChange={(event) => update("accept_terms", event.target.checked)}
-            className="mt-0.5"
-          />
-          Main Terms of Use accept karta/karti hoon.
-        </label>
-        <label className="flex items-start gap-2 text-xs text-inkSoft">
-          <input
-            type="checkbox"
-            required
-            checked={form.accept_privacy}
-            onChange={(event) => update("accept_privacy", event.target.checked)}
-            className="mt-0.5"
-          />
-          Main Privacy Policy accept karta/karti hoon (DPDP Act ke tehat).
-        </label>
-        {error ? <p className="text-sm text-rose">{error}</p> : null}
-        <button
-          type="submit"
-          disabled={busy}
-          className="w-full rounded-full bg-rose py-3 text-sm text-ivory disabled:opacity-50"
-        >
-          {busy ? "Bana rahe hain…" : "Account banao"}
-        </button>
-      </form>
 
-      <p className="mt-6 text-sm text-inkSoft">
-        Pehle se account hai?{" "}
-        <Link href="/login" className="text-rose hover:underline">
-          Sign in
-        </Link>
-      </p>
+        <div className="p-7 sm:p-9">
+          {step === "form" ? (
+            <>
+              <h1 className="text-2xl font-extrabold tracking-tight">Apna Mehfil banao</h1>
+              <p className="mt-1 text-sm text-muted">Email, ek naam aur apni zubaan — bas.</p>
+              <form onSubmit={createAccount} className="mt-6 space-y-3">
+                <input type="email" required autoComplete="email" placeholder="Email" value={form.email} onChange={(event) => update("email", event.target.value)} className="auth-input w-full rounded-xl px-3 py-2.5 text-sm" />
+                <input type="password" required minLength={10} autoComplete="new-password" placeholder="Password (10+ characters)" value={form.password} onChange={(event) => update("password", event.target.value)} className="auth-input w-full rounded-xl px-3 py-2.5 text-sm" />
+                <input type="text" required maxLength={60} placeholder="Naam (jaise Arman Ansari)" value={form.display_name} onChange={(event) => update("display_name", event.target.value)} className="auth-input w-full rounded-xl px-3 py-2.5 text-sm" />
+                <div>
+                  <label htmlFor="dob" className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-muted">Date of birth (13+ only)</label>
+                  <input id="dob" type="date" required value={form.date_of_birth} onChange={(event) => update("date_of_birth", event.target.value)} className="auth-input w-full rounded-xl px-3 py-2.5 text-sm" />
+                </div>
+                <label className="flex items-start gap-2 text-xs text-muted">
+                  <input type="checkbox" required checked={form.accept_terms} onChange={(event) => update("accept_terms", event.target.checked)} className="mt-0.5 accent-violet-500" />
+                  Main Terms of Use accept karta/karti hoon.
+                </label>
+                <label className="flex items-start gap-2 text-xs text-muted">
+                  <input type="checkbox" required checked={form.accept_privacy} onChange={(event) => update("accept_privacy", event.target.checked)} className="mt-0.5 accent-violet-500" />
+                  Main Privacy Policy accept karta/karti hoon (DPDP Act ke tehat).
+                </label>
+                {error ? <p className="text-sm text-magenta-600">{error}</p> : null}
+                <button type="submit" disabled={busy} className="btn-brand w-full rounded-xl py-3 text-sm font-semibold">
+                  {busy ? "Bana rahe hain…" : "Account banao"}
+                </button>
+              </form>
+              <p className="mt-5 text-sm text-muted">
+                Pehle se account hai?{" "}
+                <Link href="/login" className="font-semibold text-brand-600 hover:underline">Sign in</Link>
+              </p>
+            </>
+          ) : (
+            <>
+              <h1 className="text-2xl font-extrabold tracking-tight">Email verify karo</h1>
+              <p className="mt-1 text-sm text-muted">
+                Humne <strong>{form.email}</strong> par 6-digit code bheja hai (10 minute valid).
+              </p>
+              <form onSubmit={verify} className="mt-6 space-y-3">
+                <input
+                  inputMode="numeric"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  required
+                  value={code}
+                  onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
+                  aria-label="Verification code"
+                  className="auth-input w-full rounded-xl px-3 py-3 text-center text-2xl font-semibold tracking-[0.4em]"
+                />
+                {error ? <p className="text-sm text-magenta-600">{error}</p> : null}
+                <button type="submit" disabled={busy || code.length !== 6} className="btn-brand w-full rounded-xl py-3 text-sm font-semibold">
+                  {busy ? "Verifying…" : "Verify aur sign in"}
+                </button>
+              </form>
+            </>
+          )}
+        </div>
+      </div>
     </main>
   );
 }

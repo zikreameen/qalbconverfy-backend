@@ -67,15 +67,15 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="flex min-h-screen">
+    <div className="social-page flex">
       <Nav />
-      <main className="mx-auto w-full max-w-2xl px-4 pb-24 pt-6 md:pb-10">
-        <h1 className="font-display text-2xl">Settings</h1>
-        {error ? <p className="mt-3 text-sm text-rose">{error}</p> : null}
+      <main className="mx-auto w-full max-w-[640px] px-3 pb-28 pt-4 lg:pb-8">
+        <h1 className="px-1 text-lg font-extrabold tracking-tight">Settings</h1>
+        {error ? <p className="mt-3 text-sm text-magenta-600">{error}</p> : null}
 
         {preference ? (
-          <section className="mt-6 rounded-2xl border border-line bg-white p-5">
-            <h2 className="font-display text-lg">Notifications</h2>
+          <section className="social-card mt-3 p-5">
+            <h2 className="text-sm font-bold">Notifications</h2>
             <p className="mb-4 text-xs text-inkSoft/70">Aapko kab aur kaise batayein.</p>
             <div className="space-y-3 text-sm">
               {(
@@ -91,7 +91,7 @@ export default function SettingsPage() {
                     type="checkbox"
                     checked={preference[key]}
                     onChange={(event) => save({ [key]: event.target.checked })}
-                    className="h-4 w-8 appearance-none rounded-full bg-line transition checked:bg-emerald"
+                    className="h-4 w-8 appearance-none h-4 w-8 rounded-full bg-slate-200 transition checked:bg-violet-500"
                   />
                 </label>
               ))}
@@ -129,8 +129,8 @@ export default function SettingsPage() {
           </section>
         ) : null}
 
-        <section className="mt-6 rounded-2xl border border-line bg-white p-5">
-          <h2 className="font-display text-lg">Devices</h2>
+        <section className="social-card mt-3 p-5">
+          <h2 className="text-sm font-bold">Devices</h2>
           <p className="mb-3 text-xs text-inkSoft/70">Jahan aap sign in ho.</p>
           <ul className="space-y-2 text-sm">
             {sessions.map((session) => (
@@ -150,20 +150,20 @@ export default function SettingsPage() {
         </section>
 
         <section className="mt-6 rounded-2xl border border-rose/30 bg-white p-5">
-          <h2 className="font-display text-lg text-rose">Account</h2>
+          <h2 className="text-sm font-bold text-magenta-600">Account</h2>
           <p className="mt-1 text-xs text-inkSoft/70">
             Delete request ke baad 30 din ka grace period milta hai; us dauran cancel kar sakte ho.
           </p>
           <button
             type="button"
             onClick={requestDeletion}
-            className="mt-3 rounded-full border border-rose px-4 py-2 text-sm text-rose"
+            className="mt-3 rounded-xl border border-magenta-500/40 px-4 py-2 text-sm font-medium text-magenta-600"
           >
             Delete request bhejo
           </button>
         </section>
 
-        {status ? <p className="mt-4 text-sm text-emerald">{status}</p> : null}
+        {status ? <p className="mt-3 text-sm font-medium text-brand-600">{status}</p> : null}
       </main>
     </div>
   );
