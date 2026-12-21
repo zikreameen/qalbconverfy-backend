@@ -47,7 +47,7 @@ export default function SignupPage() {
     try {
       await api("/api/v1/accounts/verify-email", { json: { email: form.email, code } });
       await api("/_allauth/browser/v1/auth/login", { json: { email: form.email, password: form.password } });
-      router.push("/home");
+      router.push("/claim-handle");
       router.refresh();
     } catch {
       setError("Code galat ya expire ho gaya.");

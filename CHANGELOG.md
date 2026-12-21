@@ -3,7 +3,23 @@
 All notable changes to the QalbConverfy backend. Format: Keep a Changelog,
 dates in ISO 8601 (UTC).
 
-## [Unreleased] — M13.1
+## [Unreleased] — M14
+
+### M14 — unique handle claim + transparent brand mark
+- **Added** `/claim-handle`: a YouTube-style onboarding screen that checks handle
+  availability as you type (350 ms debounce against
+  `GET /api/v1/mehfils/handle-availability`), explains every refusal reason
+  (taken, reserved, blocked, invalid format, recently released), suggests
+  available handles from your display name, and claims with
+  `PATCH /api/v1/mehfils/me/handle`. Signup now lands here after email
+  verification, and Settings links to it for later changes.
+- **Replaced** the brand mark with the transparent logo: `logo.png`,
+  `logo-512/400/256/64`, `app/icon.png`, `app/apple-icon.png` and a regenerated
+  1200x630 social card on a light plate (crawlers composite on white).
+- **Verified**: `/claim-handle` 200, `/settings` 200, all brand assets serve
+  200 with the transparent mark.
+
+## [M13.1]
 
 ### M13.1 — free-tier deployment support
 - **Added** `docs/DEPLOY_FREE.md`: Neon Postgres + Render free web service (no

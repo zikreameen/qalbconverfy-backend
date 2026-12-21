@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Nav } from "@/components/Nav";
@@ -128,6 +129,16 @@ export default function SettingsPage() {
             </div>
           </section>
         ) : null}
+
+        <section className="social-card mt-3 p-5">
+          <h2 className="text-sm font-bold">Handle</h2>
+          <p className="mt-1 text-xs text-muted">
+            Tumhara unique @handle profile ka pata hai. YouTube ki tarah — pehle aao, pehle pao.
+          </p>
+          <Link href="/claim-handle" className="btn-brand mt-3 inline-block rounded-xl px-4 py-2 text-sm font-semibold">
+            Handle chuno ya badlo
+          </Link>
+        </section>
 
         <section className="social-card mt-3 p-5">
           <h2 className="text-sm font-bold">Devices</h2>
