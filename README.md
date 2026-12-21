@@ -81,6 +81,7 @@ apps/moderation/        Reports with a 3-hour SLA, actions, appeals, grievance (
 apps/integrations/      Sarvam client: translate, TTS, STT, moderation hint (M11)
 frontend/               Next.js 15 app: landing, auth, feed, explore, profile,
                         post, notifications, settings, moderation (M12)
+                        Vercel-ready: frontend/vercel.json + frontend/DEPLOYMENT.md
 tests/                  cross-cutting tests (health, env parsing, error envelope)
 .github/workflows/ci.yml  ruff, mypy, bandit, pip-audit, deploy checks, pytest, docker build
 ```
@@ -205,6 +206,16 @@ Follows are between Mehfils, not users. A private Mehfil answers a follow with a
 reconciled hourly by Celery. Follow actions are limited to 120/hour/account.
 The full viewer × visibility matrix lives in `docs/API.md` part 4 and is proven
 by `apps/social/tests/test_visibility.py`.
+
+## 5e. Frontend (Vercel)
+
+The Next.js app lives in `frontend/` and is Vercel-ready: import the repo, set
+**Root Directory = `frontend`**, deploy. Full steps, env vars and the
+same-origin vs cross-origin cookie trade-off: `frontend/DEPLOYMENT.md`.
+
+```bash
+cd frontend && npm ci && npm run dev     # http://localhost:3000 against :8000
+```
 
 ## 6. Security model (M2)
 

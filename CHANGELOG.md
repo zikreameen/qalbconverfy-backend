@@ -3,7 +3,21 @@
 All notable changes to the QalbConverfy backend. Format: Keep a Changelog,
 dates in ISO 8601 (UTC).
 
-## [Unreleased] — M12
+## [Unreleased] — M12.1
+
+### M12.1 — brand and Vercel deployment
+- **Added** the QalbConverfy logo (heart + play mark) as `frontend/public/brand/`
+  (512/256/64), `app/icon.png`, `app/apple-icon.png` and a 1200x630 OpenGraph card.
+- **Wired** the logo into the sidebar, the landing header and the hero card, with
+  favicon, Apple touch icon, OpenGraph and Twitter metadata.
+- **Added** `frontend/vercel.json` (Next.js framework, Mumbai `bom1` region,
+  security headers, immutable caching for `/brand/*`) and
+  `frontend/DEPLOYMENT.md` with the exact import steps.
+- **Changed** the Next.js rewrites to be skipped when `NEXT_PUBLIC_API_BASE` is
+  empty, so a preview deployment renders empty states instead of proxying to
+  nowhere.
+
+## [M12]
 
 ### M12 — frontend (Next.js)
 - **Added** `frontend/`: Next.js 15 App Router + React 19 + Tailwind, TypeScript

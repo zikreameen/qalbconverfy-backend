@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -33,11 +34,22 @@ export function Nav() {
     <>
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col justify-between border-r border-line bg-white/60 px-4 py-6 md:flex">
         <div>
-          <Link href="/home" className="block px-2">
-            <span className="font-display text-2xl font-semibold tracking-tight text-ink">Qalb</span>
-            <span className="font-display text-2xl italic text-rose">Converfy</span>
-            <span className="mt-1 block text-[11px] uppercase tracking-[0.18em] text-inkSoft/70">
-              ZEAIPC
+          <Link href="/home" className="flex items-center gap-2.5 px-2">
+            <Image
+              src="/brand/logo-64.png"
+              alt=""
+              width={36}
+              height={36}
+              priority
+              className="h-9 w-9"
+            />
+            <span>
+              <span className="block font-display text-[19px] leading-none tracking-tight text-ink">
+                Qalb<span className="italic text-rose">Converfy</span>
+              </span>
+              <span className="mt-1 block text-[10px] uppercase tracking-[0.18em] text-inkSoft/60">
+                ZEAIPC
+              </span>
             </span>
           </Link>
           <nav className="mt-8 space-y-1">

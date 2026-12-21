@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -24,10 +25,12 @@ export default function Landing() {
   return (
     <main className="min-h-screen">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-6">
-        <div>
-          <span className="font-display text-2xl font-semibold">Qalb</span>
-          <span className="font-display text-2xl italic text-rose">Converfy</span>
-        </div>
+        <Link href="/" className="flex items-center gap-2.5">
+          <Image src="/brand/logo-64.png" alt="" width={40} height={40} priority className="h-10 w-10" />
+          <span className="font-display text-2xl leading-none">
+            Qalb<span className="italic text-rose">Converfy</span>
+          </span>
+        </Link>
         <nav className="flex items-center gap-2">
           <Link href="/login" className="rounded-full px-4 py-2 text-sm text-inkSoft hover:bg-parchment">
             Sign in
@@ -83,6 +86,12 @@ export default function Landing() {
         <div className="relative">
           <div className="arch-top jaali rounded-2xl border border-line bg-white/70 p-6 shadow-card">
             <div className="rounded-xl bg-ivory p-4">
+              <div className="mb-4 flex items-center justify-between">
+                <Image src="/brand/logo-256.png" alt="QalbConverfy" width={64} height={64} className="h-14 w-14" />
+                <span className="rounded-full bg-parchment px-2.5 py-1 text-[10px] uppercase tracking-[0.16em] text-inkSoft">
+                  Qalb Circles
+                </span>
+              </div>
               <div className="flex items-center gap-3">
                 <div className="grid h-10 w-10 place-items-center rounded-full bg-parchment font-semibold">A</div>
                 <div>
