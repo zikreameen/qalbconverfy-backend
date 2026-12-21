@@ -8,7 +8,7 @@ venv/
 *.sqlite3
 staticfiles/
 var/
-media/
+/media/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
