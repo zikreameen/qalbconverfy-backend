@@ -12,7 +12,7 @@ const features = [
 export default function Landing() {
   return (
     <main className="social-page min-h-screen">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-5 sm:py-5">
         <Link href="/" className="flex items-center gap-2.5">
           <Image src="/brand/logo-64.png" alt="" width={40} height={40} priority className="h-10 w-10" />
           <span className="text-xl font-extrabold tracking-tight">
@@ -34,7 +34,7 @@ export default function Landing() {
           <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted ring-1 ring-line">
             ZEAIPC · Made in India
           </p>
-          <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight md:text-[56px]">
+          <h1 className="text-[32px] font-extrabold leading-[1.08] tracking-tight sm:text-4xl md:text-[56px]">
             Dil ki baat,
             <br />
             <span className="bg-brand bg-clip-text text-transparent">apni zubaan</span> mein.

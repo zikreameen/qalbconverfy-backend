@@ -207,6 +207,13 @@ reconciled hourly by Celery. Follow actions are limited to 120/hour/account.
 The full viewer × visibility matrix lives in `docs/API.md` part 4 and is proven
 by `apps/social/tests/test_visibility.py`.
 
+## 5d. Backend (Render blueprint)
+
+`render.yaml` provisions the API (gunicorn + ASGI), a Celery worker, Celery beat,
+PostgreSQL 16 and Redis, with migrations and `collectstatic` running before the
+server starts. Steps, env vars and the cross-origin cookie trade-off:
+`docs/DEPLOY_BACKEND.md`.
+
 ## 5e. Frontend (Vercel)
 
 The Next.js app lives in `frontend/` and is Vercel-ready: import the repo, set

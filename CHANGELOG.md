@@ -3,7 +3,24 @@
 All notable changes to the QalbConverfy backend. Format: Keep a Changelog,
 dates in ISO 8601 (UTC).
 
-## [Unreleased] — M12.3
+## [Unreleased] — M13
+
+### M13 — end-to-end enablement and responsive pass
+- **Added** `render.yaml`: web (gunicorn/ASGI), Celery worker, Celery beat,
+  PostgreSQL 16 and Redis, with `migrate` + `collectstatic` as the start command
+  and `/healthz` as the health check.
+- **Added** `docs/DEPLOY_BACKEND.md`: blueprint steps, env vars, the
+  same-origin vs cross-origin cookie choice, verification curls and operations.
+- **Verified end-to-end locally**: Django (SQLite + Redis) and the built Next.js
+  app running together — `/api/v1/feed/explore` returns the seeded post,
+  `/explore` renders 6 cards, `/home` with a real session cookie renders the
+  following feed and the story rail.
+- **Fixed** the responsive gaps found in that pass: safe-area padding for the
+  mobile nav, equal-width mobile nav items, wrapping quiet-hours controls,
+  fluid post paddings, `70vh` media cap on phones, wrapping profile header and a
+  smaller hero type scale on small screens.
+
+## [M12.3]
 
 ### M12.3 — UI aligned to the QalbConverfy reference design
 - **Reworked** the whole frontend onto the reference visual language, but

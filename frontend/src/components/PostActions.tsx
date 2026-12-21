@@ -75,7 +75,7 @@ export function PostActions({ contentId, likeCount, commentCount, saveCount, ini
   }
 
   return (
-    <div className="relative flex items-center gap-5 px-4 pb-3 pt-2 text-slate-600">
+    <div className="relative flex items-center gap-4 px-3 pb-3 pt-2 text-slate-600 sm:gap-5 sm:px-4">
       <button type="button" onClick={() => toggle("like")} aria-pressed={liked} aria-label={t.like} className="flex items-center gap-1.5 text-sm transition hover:text-magenta-500">
         <Icon name="heart" active={liked} />
         <span className="tabular-nums">{likes}</span>

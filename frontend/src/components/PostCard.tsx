@@ -46,7 +46,7 @@ export function PostCard({ content }: { content: Content }) {
 
   return (
     <article className="social-card w-full overflow-hidden">
-      <header className="flex items-center gap-3 px-4 py-3">
+      <header className="flex items-center gap-3 px-3 py-3 sm:px-4">
         <Link href={`/u/${content.mehfil.handle}`} className="flex min-w-0 flex-1 items-center gap-3">
           <span className="brand-ring grid h-11 w-11 shrink-0 place-items-center rounded-full">
             <span className="grid h-[38px] w-[38px] place-items-center overflow-hidden rounded-full bg-white text-sm font-bold text-ink">
@@ -71,7 +71,7 @@ export function PostCard({ content }: { content: Content }) {
       </header>
 
       {content.caption ? (
-        <p className={`whitespace-pre-line px-4 pb-3 text-[15px] leading-relaxed text-ink ${isUrdu ? "urdu text-right" : ""}`}>
+        <p className={`whitespace-pre-line px-3 pb-3 text-[15px] sm:px-4 leading-relaxed text-ink ${isUrdu ? "urdu text-right" : ""}`}>
           <Caption text={content.caption} />
         </p>
       ) : null}
@@ -81,7 +81,7 @@ export function PostCard({ content }: { content: Content }) {
           <div className="overflow-hidden rounded-2xl bg-slate-950">
             {first.type === "video" ? (
               <video
-                className="max-h-[560px] w-full object-contain"
+                className="max-h-[70vh] w-full object-contain sm:max-h-[560px]"
                 src={first.url}
                 poster={first.thumbnail_url ?? undefined}
                 controls
@@ -93,7 +93,7 @@ export function PostCard({ content }: { content: Content }) {
               <img
                 src={first.url}
                 alt={content.caption.slice(0, 80) || "QalbConverfy post"}
-                className="max-h-[600px] w-full object-cover"
+                className="max-h-[70vh] w-full object-cover sm:max-h-[600px]"
                 loading="lazy"
               />
             )}
@@ -102,7 +102,7 @@ export function PostCard({ content }: { content: Content }) {
             <div className="mt-1.5 grid grid-cols-2 gap-1.5">
               {rest.slice(0, 2).map((item) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={item.url} src={item.url} alt="" className="h-40 w-full rounded-xl object-cover" loading="lazy" />
+                <img key={item.url} src={item.url} alt="" className="h-28 w-full rounded-xl object-cover sm:h-40" loading="lazy" />
               ))}
             </div>
           ) : null}

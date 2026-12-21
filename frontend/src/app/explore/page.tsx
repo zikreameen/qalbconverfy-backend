@@ -37,7 +37,7 @@ export default async function ExplorePage({
             <Link
               key={tab.key}
               href={tab.key === "all" ? "/explore" : `/explore?kind=${tab.key}`}
-              className={`shrink-0 rounded-xl px-3.5 py-1.5 text-sm font-medium transition ${
+              className={`shrink-0 rounded-xl px-3.5 py-2 text-sm font-medium transition sm:py-1.5 ${
                 kind === tab.key ? "btn-brand" : "btn-ghost"
               }`}
             >

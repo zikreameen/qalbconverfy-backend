@@ -1,0 +1,108 @@
+# Render blueprint for the QalbConverfy backend (ZEAIPC).
+# Dashboard: New > Blueprint > this repository. Secrets are set in the dashboard,
+# never in this file.
+services:
+  - type: web
+    name: qalbconverfy-api
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
+    # Docker services have no release phase, so migrations and static files run
+    # before gunicorn starts. They are idempotent, so a restart is safe.
+    dockerCommand: sh -c "python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn config.asgi:application --config gunicorn.conf.py"
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.prod
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: qalbconverfy-api.onrender.com
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        value: https://qalbconverfy.vercel.app
+      - key: DATABASE_URL
+        fromDatabase:
+          name: qalbconverfy-db
+          property: connectionString
+      - key: CACHE_URL
+        fromService:
+          type: redis
+          name: qalbconverfy-redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: redis
+          name: qalbconverfy-redis
+          property: connectionString
+      - key: SARVAM_ENABLED
+        value: "false"
+
+  - type: worker
+    name: qalbconverfy-worker
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerCommand: celery -A config worker -l info --concurrency=2
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.prod
+      - key: DJANGO_SECRET_KEY
+        fromService:
+          type: web
+          name: qalbconverfy-api
+          envVarKey: DJANGO_SECRET_KEY
+      - key: DATABASE_URL
+        fromDatabase:
+          name: qalbconverfy-db
+          property: connectionString
+      - key: CACHE_URL
+        fromService:
+          type: redis
+          name: qalbconverfy-redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: redis
+          name: qalbconverfy-redis
+          property: connectionString
+
+  - type: worker
+    name: qalbconverfy-beat
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerCommand: celery -A config beat -l info
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.prod
+      - key: DJANGO_SECRET_KEY
+        fromService:
+          type: web
+          name: qalbconverfy-api
+          envVarKey: DJANGO_SECRET_KEY
+      - key: DATABASE_URL
+        fromDatabase:
+          name: qalbconverfy-db
+          property: connectionString
+      - key: CACHE_URL
+        fromService:
+          type: redis
+          name: qalbconverfy-redis
+          property: connectionString
+
+  - type: redis
+    name: qalbconverfy-redis
+    plan: starter
+    region: singapore
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+
+databases:
+  - name: qalbconverfy-db
+    plan: basic-256mb
+    region: singapore
+    postgresMajorVersion: "16"

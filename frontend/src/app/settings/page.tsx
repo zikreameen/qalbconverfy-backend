@@ -107,9 +107,9 @@ export default function SettingsPage() {
                   <option value="weekly">Hafte mein</option>
                 </select>
               </label>
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span>Quiet hours</span>
-                <div className="flex items-center gap-2 text-xs">
+                <div className="flex items-center gap-1.5 text-xs">
                   <input
                     type="time"
                     value={preference.quiet_hours_start ?? ""}

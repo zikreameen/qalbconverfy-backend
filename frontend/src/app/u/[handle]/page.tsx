@@ -44,8 +44,8 @@ export default async function ProfilePage({ params }: { params: Promise<{ handle
       <main className="mx-auto w-full max-w-[640px] px-3 pb-28 pt-4 lg:pb-8">
         <section className="social-card overflow-hidden">
           <div className="h-28 bg-brand-soft" />
-          <div className="-mt-12 px-5 pb-5">
-            <div className="flex items-end justify-between gap-3">
+          <div className="-mt-12 px-4 pb-5 sm:px-5">
+            <div className="flex flex-wrap items-end justify-between gap-3">
               <span className="brand-ring grid h-24 w-24 place-items-center rounded-full">
                 <span className="grid h-[88px] w-[88px] place-items-center overflow-hidden rounded-full bg-white text-2xl font-extrabold">
                   {profile.avatar_url ? (

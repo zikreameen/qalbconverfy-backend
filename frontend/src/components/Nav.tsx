@@ -85,7 +85,7 @@ export function Nav() {
         </div>
       </aside>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-3 lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
         <div className="brand-nav mx-auto flex max-w-md items-center justify-around px-2 py-2">
           {items.map((item) => {
             const active = pathname === item.href;
@@ -94,7 +94,7 @@ export function Nav() {
                 key={item.href}
                 href={item.href}
                 aria-label={t[item.key]}
-                className={`brand-nav__item flex flex-col items-center gap-0.5 px-3 py-1.5 text-[10px] ${
+                className={`brand-nav__item flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1.5 py-1.5 text-[10px] ${
                   active ? "brand-nav__item--active" : ""
                 }`}
               >

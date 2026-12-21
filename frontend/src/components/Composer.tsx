@@ -35,7 +35,7 @@ export function Composer({ avatarUrl, initial }: { avatarUrl?: string | null; in
   }
 
   return (
-    <div className="social-card p-4">
+    <div className="social-card p-3 sm:p-4">
       <div className="flex gap-3">
         <span className="brand-ring grid h-11 w-11 shrink-0 place-items-center rounded-full">
           <span className="grid h-[38px] w-[38px] place-items-center overflow-hidden rounded-full bg-white text-sm font-bold">
