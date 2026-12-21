@@ -3,7 +3,21 @@
 All notable changes to the QalbConverfy backend. Format: Keep a Changelog,
 dates in ISO 8601 (UTC).
 
-## [Unreleased] — M12.1
+## [Unreleased] — M12.2
+
+### M12.2 — dependency security fix (Vercel deploy unblocked)
+- **Fixed** Vercel refusing the deployment with "Vulnerable version of Next.js
+  detected" (CVE-2025-66478, CVSS 10.0 RCE in the React Server Components
+  protocol). `next` 15.1.6 -> **15.5.31**, the patched release on the same major.
+- **Fixed** the transitive PostCSS advisories (XSS via unescaped `</style>`,
+  arbitrary file read via `sourceMappingURL`) by bumping the direct devDependency
+  and adding an `overrides` entry: PostCSS **8.5.35**.
+- **Added** `npm audit --audit-level=high` to the frontend CI job, so a vulnerable
+  dependency now fails the build instead of reaching a deployment.
+- **Verified**: `npm audit` reports **0 vulnerabilities**; `next build` compiles,
+  and the production server serves `/`, `/login` and `/explore` with 200.
+
+## [M12.1]
 
 ### M12.1 — brand and Vercel deployment
 - **Added** the QalbConverfy logo (heart + play mark) as `frontend/public/brand/`
