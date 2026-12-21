@@ -12,6 +12,7 @@ switched off so the route is invisible.
 from __future__ import annotations
 
 import hmac
+
 import structlog
 from django.conf import settings
 from django.core.management import call_command
