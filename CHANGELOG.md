@@ -3,7 +3,23 @@
 All notable changes to the QalbConverfy backend. Format: Keep a Changelog,
 dates in ISO 8601 (UTC).
 
-## [Unreleased] — M13
+## [Unreleased] — M13.1
+
+### M13.1 — free-tier deployment support
+- **Added** `docs/DEPLOY_FREE.md`: Neon Postgres + Render free web service (no
+  blueprint, no paid plan) + optional Upstash Redis, with env vars, the start
+  command and the free-tier limits written down.
+- **Added** `manage.py run_periodic` and a token-protected `POST /internal/cron`
+  so relay, trending and moderation-SLA jobs run without Celery; the endpoint
+  answers 404 when `INTERNAL_CRON_TOKEN` is unset and compares in constant time.
+- **Changed** gunicorn defaults to 2 workers x 4 threads (env-overridable) so a
+  512 MB instance does not OOM on `max(2, cpu_count)` workers.
+- **Changed** the cache to fall back to `LocMemCache` when `CACHE_URL` is empty
+  or `locmem`, so the API can run with no Redis at all; sessions stay in the
+  database either way.
+- **Added** 6 tests for the command and the cron endpoint (404, 403, 200, 405).
+
+## [M13]
 
 ### M13 — end-to-end enablement and responsive pass
 - **Added** `render.yaml`: web (gunicorn/ASGI), Celery worker, Celery beat,

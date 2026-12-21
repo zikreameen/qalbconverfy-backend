@@ -207,7 +207,13 @@ reconciled hourly by Celery. Follow actions are limited to 120/hour/account.
 The full viewer × visibility matrix lives in `docs/API.md` part 4 and is proven
 by `apps/social/tests/test_visibility.py`.
 
-## 5d. Backend (Render blueprint)
+## 5c. Backend on free tiers
+
+`docs/DEPLOY_FREE.md` is the zero-cost path: Neon Postgres + one Render **free**
+web service (Docker, no blueprint, no workers) + optional Upstash Redis, with the
+periodic jobs driven by a token-protected `POST /internal/cron`.
+
+## 5d. Backend (Render blueprint, paid plans)
 
 `render.yaml` provisions the API (gunicorn + ASGI), a Celery worker, Celery beat,
 PostgreSQL 16 and Redis, with migrations and `collectstatic` running before the

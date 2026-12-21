@@ -112,14 +112,27 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # ---------------------------------------------------------------------------
 REDIS_URL = env_str("REDIS_URL", "redis://localhost:6379/0")
 CACHE_URL = env_str("CACHE_URL", "redis://localhost:6379/1")
-CACHES = {
-    "default": {
-        "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": CACHE_URL,
-        "KEY_PREFIX": "qalb",
-        "TIMEOUT": 300,
+# A single free instance can run without Redis: set CACHE_URL=locmem and the
+# per-process cache is used instead. Sessions still live in the database
+# (cached_db), so logins survive a restart either way.
+if CACHE_URL.startswith("locmem") or not CACHE_URL:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "qalb-locmem",
+            "KEY_PREFIX": "qalb",
+            "TIMEOUT": 300,
+        }
     }
-}
+else:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": CACHE_URL,
+            "KEY_PREFIX": "qalb",
+            "TIMEOUT": 300,
+        }
+    }
 # Keys used by the rate limiter must never be evicted by unrelated traffic.
 RATE_LIMIT_KEY_PREFIX = "qalb:rl"
 
@@ -510,6 +523,7 @@ CONTENT_ALLOWED_AUDIO_MIMES = env_list(
 # --- Sarvam AI (M11) -------------------------------------------------------
 # Off by default: without a key every AI feature degrades to a no-op instead of
 # failing a request, and the cost caps below still apply.
+INTERNAL_CRON_TOKEN = env_str("INTERNAL_CRON_TOKEN", "")
 SARVAM_ENABLED = env_bool("SARVAM_ENABLED", False)
 SARVAM_API_KEY = env_str("SARVAM_API_KEY", "")
 SARVAM_BASE_URL = env_str("SARVAM_BASE_URL", "https://api.sarvam.ai")
