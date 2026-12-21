@@ -39,12 +39,10 @@ nothing else.
    - **Instance type:** Free
    - **Region:** Singapore
    - **Health check path:** `/healthz`
-3. **Start command** (Render field "Docker Command"), so migrations run on every
-   deploy before gunicorn:
-
-   ```
-   sh -c "python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn config.asgi:application --config gunicorn.conf.py"
-   ```
+3. **Start command: leave the "Docker Command" field EMPTY.** The image runs
+   `scripts/start.sh`, which applies migrations, collects static files and then
+   starts gunicorn. (A `sh -c "..."` value in that field fails with status 127,
+   because Render passes the string without a shell.)
 
 4. **Environment variables:**
 

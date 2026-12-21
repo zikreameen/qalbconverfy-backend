@@ -12,17 +12,17 @@ export const metadata: Metadata = {
     "QalbConverfy by ZEAIPC: an Indian-language-first social platform. Hindi, Hinglish and Urdu, with Qalb Circles for the people closest to you.",
   applicationName: "QalbConverfy",
   icons: {
-    icon: [{ url: "/brand/logo-64.png", sizes: "64x64", type: "image/png" }],
+    icon: [{ url: "/brand/logo-v2-64.png", sizes: "64x64", type: "image/png" }],
     apple: [{ url: "/apple-icon.png", sizes: "180x180" }],
-    shortcut: ["/brand/logo-64.png"],
+    shortcut: ["/brand/logo-v2-64.png"],
   },
   openGraph: {
     title: "QalbConverfy — dil ki baat, apni zubaan mein",
     description: "Hindi, Hinglish aur Urdu pehle. Qalb Circles sirf apno ke liye.",
-    images: [{ url: "/brand/og.png", width: 1200, height: 630, alt: "QalbConverfy" }],
+    images: [{ url: "/brand/og-v2.png", width: 1200, height: 630, alt: "QalbConverfy" }],
     type: "website",
   },
-  twitter: { card: "summary_large_image", images: ["/brand/og.png"] },
+  twitter: { card: "summary_large_image", images: ["/brand/og-v2.png"] },
 };
 
 export const viewport: Viewport = { themeColor: "#FAF6EF", width: "device-width", initialScale: 1 };

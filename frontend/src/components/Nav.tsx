@@ -48,7 +48,7 @@ export function Nav() {
       <aside className="sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col justify-between px-4 py-6 lg:flex">
         <div>
           <Link href="/home" className="mb-6 flex items-center gap-2.5 px-2">
-            <Image src="/brand/logo-64.png" alt="" width={40} height={40} priority className="h-10 w-10" />
+            <Image src="/brand/logo-v2-64.png" alt="" width={40} height={40} priority className="h-10 w-10" />
             <span className="font-sans text-[19px] font-extrabold leading-none tracking-tight text-ink">
               Qalb<span className="bg-brand bg-clip-text text-transparent">Converfy</span>
             </span>

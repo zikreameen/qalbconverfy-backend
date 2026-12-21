@@ -47,6 +47,7 @@ COPY --from=builder --chown=app:app /opt/venv /opt/venv
 COPY --chown=app:app . /app
 
 RUN mkdir -p /app/staticfiles /app/var/media \
+    && chmod +x /app/scripts/start.sh \
     && chown -R app:app /app/staticfiles /app/var
 
 USER app
@@ -55,6 +56,6 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD curl --fail --silent http://127.0.0.1:8000/healthz || exit 1
 
-# collectstatic runs at build time only when a SECRET_KEY is not required;
-# in production the platform runs it as a release command.
-CMD ["gunicorn", "config.asgi:application", "--config", "gunicorn.conf.py"]
+# Migrations and collectstatic run at container start (see scripts/start.sh), so
+# a platform without a release phase still deploys a working database.
+CMD ["sh", "/app/scripts/start.sh"]

@@ -3,7 +3,24 @@
 All notable changes to the QalbConverfy backend. Format: Keep a Changelog,
 dates in ISO 8601 (UTC).
 
-## [Unreleased] — M14
+## [Unreleased] — M14.1
+
+### M14.1 — Render boot fix and cache-proof brand assets
+- **Fixed** the Render deploy failure (`Exited with status 127`): the platform
+  passes the "Docker Command" string without a shell, so
+  `sh -c "migrate && collectstatic && gunicorn"` was treated as one command name.
+  The image now runs `scripts/start.sh` (migrations, collectstatic, gunicorn via
+  `python -m gunicorn`) and that field must stay empty.
+- **Fixed** the "old white-plate logo" that returning visitors still saw:
+  `/brand/*` is cached `immutable, max-age=31536000`, so replacing a file at the
+  same path never refreshes. The transparent assets now live at versioned paths
+  (`logo-v2*.png`, `og-v2.png`) and every reference points at them.
+- **Verified**: `scripts/start.sh` runs migrations and collectstatic cleanly, and
+  the ASGI app under `config.settings.prod` answers `/healthz`, `/readyz` and
+  `/api/v1/grievance` with 200 when the proxy sends `X-Forwarded-Proto: https`
+  (Render does).
+
+## [M14]
 
 ### M14 — unique handle claim + transparent brand mark
 - **Added** `/claim-handle`: a YouTube-style onboarding screen that checks handle

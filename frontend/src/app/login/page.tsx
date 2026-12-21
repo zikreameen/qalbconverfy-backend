@@ -40,7 +40,7 @@ export default function LoginPage() {
       <div className="social-card grid w-full max-w-4xl overflow-hidden md:grid-cols-2">
         <div className="brand-visual hidden flex-col justify-between p-8 md:flex">
           <Link href="/" className="flex items-center gap-3">
-            <Image src="/brand/logo-256.png" alt="" width={48} height={48} className="h-12 w-12" />
+            <Image src="/brand/logo-v2-256.png" alt="" width={48} height={48} className="h-12 w-12" />
             <span className="text-lg font-extrabold text-white">
               Qalb<span className="bg-brand bg-clip-text text-transparent">Converfy</span>
             </span>

@@ -25,8 +25,10 @@ blueprint in `render.yaml`, which creates four resources:
    | `SARVAM_API_KEY` | optional; leave `SARVAM_ENABLED=false` until you have one |
    | `GRIEVANCE_OFFICER_*` | your real details (IT Rules require them) |
 
-4. The web service command runs `migrate` and `collectstatic` before gunicorn, so
-   the first deploy also creates the schema (including the Mehfil-ID trigger).
+4. Leave the Render "Docker Command" field **empty**: the image runs
+   `scripts/start.sh`, which applies migrations, collects static files and then
+   starts gunicorn, so the first deploy creates the schema (including the
+   Mehfil-ID trigger). A `sh -c "..."` value in that field fails with status 127.
 
 ## 2. Point the frontend at it
 

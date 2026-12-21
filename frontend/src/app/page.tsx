@@ -14,7 +14,7 @@ export default function Landing() {
     <main className="social-page min-h-screen">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-5 sm:py-5">
         <Link href="/" className="flex items-center gap-2.5">
-          <Image src="/brand/logo-64.png" alt="" width={40} height={40} priority className="h-10 w-10" />
+          <Image src="/brand/logo-v2-64.png" alt="" width={40} height={40} priority className="h-10 w-10" />
           <span className="text-xl font-extrabold tracking-tight">
             Qalb<span className="bg-brand bg-clip-text text-transparent">Converfy</span>
           </span>
@@ -65,7 +65,7 @@ export default function Landing() {
           <div className="social-card overflow-hidden">
             <div className="brand-visual px-5 py-6">
               <div className="flex items-center gap-3">
-                <Image src="/brand/logo-256.png" alt="QalbConverfy" width={56} height={56} className="h-14 w-14" />
+                <Image src="/brand/logo-v2-256.png" alt="QalbConverfy" width={56} height={56} className="h-14 w-14" />
                 <div className="text-white">
                   <p className="text-sm font-semibold">QalbConverfy</p>
                   <p className="text-[11px] text-slate-300">Dil se judo</p>
