@@ -3,7 +3,23 @@
 All notable changes to the QalbConverfy backend. Format: Keep a Changelog,
 dates in ISO 8601 (UTC).
 
-## [Unreleased] — M14.2
+## [Unreleased] — M14.3
+
+### M14.3 — redirect loop fixed (ERR_TOO_MANY_REDIRECTS)
+- **Replaced** the Next.js rewrites with `frontend/src/middleware.ts`, which
+  proxies `/api/v1/*` and `/_allauth/*` itself and sets
+  `x-forwarded-proto: https`, `x-forwarded-host` and `host`. A rewrite cannot set
+  those, so Django answered 301 to the public host and the browser bounced
+  forever.
+- **Changed** the proxy target to be read at runtime, so changing
+  `API_PROXY_TARGET` no longer needs a rebuild.
+- **Changed** `SECURE_SSL_REDIRECT` in production to be env-controlled
+  (default still `True`) as a belt-and-braces switch for proxied deployments.
+- **Verified** against `config.settings.prod` with the redirect on:
+  `/api/v1/feed/explore` 200 with no redirect followed, `/api/v1/csrf` 200 with
+  the cookie, signup 200 `verification_sent`, session 401 when anonymous.
+
+## [M14.2]
 
 ### M14.2 — login and signup fixed in production
 - **Fixed** the production login/signup failure. The frontend was calling the

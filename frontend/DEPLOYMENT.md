@@ -19,6 +19,12 @@ subdirectory; nothing else in the repository is uploaded.
    | `API_PROXY_TARGET` | `https://<api-host>` (Render URL) | after the API is deployed — **read at build time**, so redeploy after changing it |
    | `NEXT_PUBLIC_SITE_URL` | your Vercel URL | for absolute OpenGraph links |
 
+   The proxy is `src/middleware.ts`, not a rewrite: it forwards the request and
+   sets `x-forwarded-proto: https`, which a rewrite cannot do. Without that header
+   Django answers with a 301 to the public host, the browser asks this app again
+   and you get `ERR_TOO_MANY_REDIRECTS`. Because middleware reads the target at
+   runtime, changing this variable only needs a redeploy, not a rebuild.
+
    Do **not** set `NEXT_PUBLIC_API_BASE` any more. The browser must stay
    same-origin with this app: Next.js rewrites `/api/v1/*` and `/_allauth/*` to
    `API_PROXY_TARGET`, so the session cookie is first-party and `qalb_csrf` is

@@ -134,6 +134,19 @@ published, `/signup` should create an account, `/home` should show the feed.
   prune with `python manage.py run_periodic --purge` and Neon's SQL editor.
 - **No free custom domain on Render** beyond the `onrender.com` subdomain.
 
+### If the browser shows ERR_TOO_MANY_REDIRECTS
+
+That is a redirect loop between the frontend proxy and Django's
+`SECURE_SSL_REDIRECT`. Two ways to stop it:
+
+1. Use the middleware proxy in `frontend/src/middleware.ts` (already in the repo);
+   it sends `x-forwarded-proto: https`, so Django answers 200 instead of a 301.
+2. Belt and braces: set `SECURE_SSL_REDIRECT=false` on Render. TLS still
+   terminates at the platform edge, so nothing is served in the clear.
+
+Never point `API_PROXY_TARGET` at the frontend's own domain — that is an
+immediate loop.
+
 ### If the deploy still exits with status 127
 
 The log line `sh: 1: python manage.py migrate ... : not found` means the service
