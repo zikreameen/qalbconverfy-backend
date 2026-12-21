@@ -3,7 +3,31 @@
 All notable changes to the QalbConverfy backend. Format: Keep a Changelog,
 dates in ISO 8601 (UTC).
 
-## [Unreleased] — M11
+## [Unreleased] — M12
+
+### M12 — frontend (Next.js)
+- **Added** `frontend/`: Next.js 15 App Router + React 19 + Tailwind, TypeScript
+  strict, 12 routes (landing, login, signup with email code, following feed with
+  composer, explore, search, public profile, post detail, notifications,
+  settings, staff moderation queue, 404).
+- **Added** `src/lib/api.ts`: one cookie-based client with CSRF echo, typed
+  content/notification/session shapes, and a server-side variant that forwards
+  the visitor's cookies.
+- **Added** an Indian-language-first UI: English/Hindi/Urdu dictionary, RTL for
+  Urdu, Nastaliq font stack, and a warm ink/ivory/marigold palette with a jaali
+  motif instead of a generic dashboard look.
+- **Added** a CI job (`Frontend (Next.js)`) running `npm ci`, `tsc --noEmit` and
+  `next build`.
+- **Verified** locally: `npm run build` produces 12 routes (105 kB shared JS) and
+  `npm run start` serves `/` and `/login` with 200.
+
+### Known limitations (M12)
+- No chat UI (backend has no WebSocket layer yet).
+- Composer posts text/community content only; media upload UI is next.
+- No component tests; CI gates on typecheck + build.
+- Fonts use system stacks (no network font fetch at build time).
+
+## [M11]
 
 ### M11 — Sarvam AI integration
 - **Added** `apps/integrations/sarvam`: a dependency-free client (stdlib

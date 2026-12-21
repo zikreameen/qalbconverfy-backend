@@ -3,7 +3,7 @@
 Backend for **QalbConverfy**, an Instagram + YouTube hybrid social platform by
 ZEAIPC. Django 5.2 LTS + DRF + allauth headless, Postgres 16, Redis, Celery.
 
-**Status:** M1-M11 are complete — skeleton, accounts, mehfils, OpenAPI/contract,
+**Status:** M1-M12 are complete — skeleton, accounts, mehfils, OpenAPI/contract,
 hardening, content, and the social graph (follows, requests, blocks, mutes,
 Qalb Circles close friends, private Mehfils, visibility enforcement).
 **591 tests pass on SQLite (6 skipped: 4 Redis-only, 1 SQLite concurrency,
@@ -79,6 +79,8 @@ apps/discovery/         Following feed, trending in a Redis sorted set, hashtag
 apps/notifications/     Outbox relay, preferences, quiet hours, digests, devices (M10)
 apps/moderation/        Reports with a 3-hour SLA, actions, appeals, grievance (M10)
 apps/integrations/      Sarvam client: translate, TTS, STT, moderation hint (M11)
+frontend/               Next.js 15 app: landing, auth, feed, explore, profile,
+                        post, notifications, settings, moderation (M12)
 tests/                  cross-cutting tests (health, env parsing, error envelope)
 .github/workflows/ci.yml  ruff, mypy, bandit, pip-audit, deploy checks, pytest, docker build
 ```
