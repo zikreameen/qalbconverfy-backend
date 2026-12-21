@@ -120,3 +120,29 @@ published, `/signup` should create an account, `/home` should show the feed.
 - **Neon free storage (0.5 GB)** fills quickly with media rows and view counts;
   prune with `python manage.py run_periodic --purge` and Neon's SQL editor.
 - **No free custom domain on Render** beyond the `onrender.com` subdomain.
+
+### If the deploy still exits with status 127
+
+The log line `sh: 1: python manage.py migrate ... : not found` means the service
+still has the old **Docker Command / Start Command** value saved in the Render
+dashboard. Render runs that field **without a shell**, so the whole string is
+treated as one command name. The repository image is correct; the dashboard
+override is what fails.
+
+Fix, in this order:
+
+1. **Settings → Docker Command (Start Command) → clear it → Save → Manual Deploy.**
+   The image already runs `scripts/start.sh` (migrate, collectstatic, gunicorn).
+2. If the field refuses to stay empty, put a single path with **no spaces and no
+   quotes**: `/app/scripts/start.sh` — Render can execute that directly.
+3. Still stuck? Delete the service and create a new **Web Service** from the same
+   repo; a fresh service leaves that field empty.
+
+After a correct deploy the log shows:
+
+```
+==> applying migrations
+==> collecting static files
+==> starting gunicorn on :10000
+==> Your service is live
+```
