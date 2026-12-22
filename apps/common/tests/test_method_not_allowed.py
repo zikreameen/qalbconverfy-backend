@@ -1,4 +1,5 @@
 """405 responses name the method and the ones that work."""
+
 from __future__ import annotations
 
 import pytest

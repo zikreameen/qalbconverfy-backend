@@ -108,8 +108,9 @@ export default function ClaimHandlePage() {
     setSaving(true);
     setError(null);
     try {
+      // The endpoint accepts POST only (see docs/API.md); PATCH answered 405.
       await api("/api/v1/mehfils/me/handle", {
-        method: "PATCH",
+        method: "POST",
         json: { handle: status.handle_key ?? handle.trim() },
       });
       router.push(`/u/${status.handle_key ?? handle.trim()}`);
