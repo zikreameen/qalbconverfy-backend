@@ -47,17 +47,26 @@ STORAGES = {
 # Brevo needs a key. Without one, signup verification would silently fail and
 # nobody could log in (verification is mandatory), so fall back to the console
 # backend and say so loudly: the 6-digit code then appears in the service logs.
+import structlog as _structlog  # noqa: E402
+
+_email_log = _structlog.get_logger(__name__)
+
 if ANYMAIL.get("BREVO_API_KEY"):  # noqa: F405
+    # Brevo REST API (anymail). Preferred: no SMTP ports to unblock.
     EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
+elif EMAIL_HOST_PASSWORD:  # noqa: F405
+    # Brevo SMTP relay: EMAIL_HOST=smtp-relay.brevo.com, EMAIL_PORT=587,
+    # EMAIL_HOST_USER=<brevo login>, EMAIL_HOST_PASSWORD=<smtp key>.
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    _email_log.info("email.backend_selected", backend="smtp", host=EMAIL_HOST)  # noqa: F405
 else:
     EMAIL_BACKEND = env_str("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
-    import structlog
-
-    structlog.get_logger(__name__).warning(
-        "email.brevo_key_missing",
+    _email_log.warning(
+        "email.not_configured",
         detail=(
-            "ANYMAIL_BREVO_API_KEY is not set: verification emails are printed to "
-            "the service log instead of being delivered."
+            "Neither ANYMAIL_BREVO_API_KEY nor EMAIL_HOST_PASSWORD is set: "
+            "verification codes are printed to the service log instead of mailed. "
+            f"Sender is {DEFAULT_FROM_EMAIL}."  # noqa: F405
         ),
     )
 

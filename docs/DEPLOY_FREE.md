@@ -68,9 +68,29 @@ nothing else.
 | Key | Value | Why |
 | --- | --- | --- |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://qalbapitest.vercel.app` | without it, signup/login POSTs are rejected with a CSRF 403 |
-| `ANYMAIL_BREVO_API_KEY` | your Brevo key | sends the verification email |
+| `ANYMAIL_BREVO_API_KEY` **or** `EMAIL_HOST_PASSWORD` | Brevo API key, or the SMTP key | sends the verification email |
 
-Verification is **mandatory**, so with no Brevo key nobody can log in. Without
+The sender is **fixed in code** (`config/settings/base.py`):
+`QalbConverfy <no-reply@em.qalbconverfy.zeaipc.in>` — that address must be a
+verified sender in Brevo. It is deliberately not an environment variable: a typo
+there silently breaks verification for every new user.
+
+Two ways to send, picked automatically in `config/settings/prod.py`:
+
+| You have | Set | Backend used |
+| --- | --- | --- |
+| Brevo API key | `ANYMAIL_BREVO_API_KEY` | `anymail` REST (no SMTP ports) |
+| Brevo SMTP key | `EMAIL_HOST_PASSWORD` (+ `EMAIL_HOST=smtp-relay.brevo.com`, `EMAIL_PORT=587`, `EMAIL_HOST_USER=<brevo login>`, `EMAIL_USE_TLS=true`) | Django SMTP |
+| neither | nothing | console: the code appears in the service log |
+
+Check it from the Render shell:
+
+```bash
+python manage.py send_test_email you@example.com          # sends one email
+python manage.py send_test_email you@example.com --dry-run  # config only
+```
+
+Verification is **mandatory**, so with no mailer configured nobody can log in. Without
 the key the backend now falls back to the console email backend and logs
 `email.brevo_key_missing` — the 6-digit code then appears in the Render log, which
 is enough to test end to end. For real users, set the Brevo key (or point

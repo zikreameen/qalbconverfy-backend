@@ -231,9 +231,13 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 EMAIL_BACKEND = env_str("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
 EMAIL_HOST = env_str("EMAIL_HOST", "localhost")
 EMAIL_PORT = env_int("EMAIL_PORT", 1025)
-EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", False)
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
+EMAIL_TIMEOUT = env_int("EMAIL_TIMEOUT", 15)
 EMAIL_TIMEOUT = 10
-DEFAULT_FROM_EMAIL = env_str("DEFAULT_FROM_EMAIL", "QalbConverfy <no-reply@qalbconverfy.zeaipc.in>")
+# The sender is fixed in code, not an env var: Brevo only accepts a verified
+# sender, and a typo in a dashboard variable is invisible until a user cannot
+# verify their account. Change it here if the domain ever moves.
+DEFAULT_FROM_EMAIL = "QalbConverfy <no-reply@em.qalbconverfy.zeaipc.in>"
 SERVER_EMAIL = env_str("SERVER_EMAIL", "errors@qalbconverfy.zeaipc.in")
 ANYMAIL = {"BREVO_API_KEY": env_str("ANYMAIL_BREVO_API_KEY", "")}
 

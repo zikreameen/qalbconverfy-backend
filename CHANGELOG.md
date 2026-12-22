@@ -3,7 +3,23 @@
 All notable changes to the QalbConverfy backend. Format: Keep a Changelog,
 dates in ISO 8601 (UTC).
 
-## [Unreleased] — M14.4
+## [Unreleased] — M14.5
+
+### M14.5 — email verification fixed (sender + Brevo transport)
+- **Fixed** the sender: `DEFAULT_FROM_EMAIL` is now
+  `QalbConverfy <no-reply@em.qalbconverfy.zeaipc.in>`, hardcoded in
+  `config/settings/base.py` instead of an environment variable. Brevo rejects
+  unverified senders, and an env typo used to break verification silently.
+- **Added** Brevo SMTP relay support: production picks `anymail` (REST) when
+  `ANYMAIL_BREVO_API_KEY` is set, Django SMTP when `EMAIL_HOST_PASSWORD` is set,
+  and the console backend (with a loud warning) otherwise.
+- **Added** `manage.py send_test_email <address> [--dry-run]`, which prints the
+  backend, sender and credentials *presence* (never the values) and then reports
+  either `sent=1` or the provider's error message.
+- **Added** `EMAIL_TIMEOUT` (15 s) and 3 tests for the sender, the command output
+  and a real send through the locmem backend.
+
+## [M14.4]
 
 ### M14.4 — in-app deployment diagnostics
 - **Added** `/status`: a page that probes `/api/v1/csrf`, the public feed, the
