@@ -23,4 +23,4 @@ def test_post_on_a_plain_django_view_is_rejected():
     response = APIClient().post("/api/v1/csrf", {}, format="json")
 
     assert response.status_code == 405
-    assert "not allowed" in response.content.decode().lower()
+    assert "GET" in response["Allow"]
