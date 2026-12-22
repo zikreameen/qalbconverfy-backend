@@ -47,6 +47,8 @@ export default function ClaimHandlePage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<{ handle: string; available: boolean }[]>([]);
+  const [displayName, setDisplayName] = useState("Qalb Member");
+  const [hasMehfil, setHasMehfil] = useState<boolean | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const check = useCallback(async (value: string) => {
@@ -82,6 +84,7 @@ export default function ClaimHandlePage() {
           "/_allauth/browser/v1/auth/session",
         );
         const name = body.data?.user?.display_name ?? "qalb";
+        setDisplayName(name);
         const base = name.toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 18) || "qalb";
         const candidates = [base, `${base}${new Date().getFullYear() % 100}`, `${base}.dil`, `${base}_zaat`];
         const results = await Promise.all(
@@ -100,6 +103,14 @@ export default function ClaimHandlePage() {
       } catch {
         /* the page still works without suggestions */
       }
+
+      // A brand-new account has no Mehfil yet: claiming then means creating it.
+      try {
+        const me = await api<{ handle?: string }>("/api/v1/mehfils/me");
+        setHasMehfil(Boolean(me?.handle));
+      } catch (failure) {
+        setHasMehfil(!(failure instanceof ApiFailure && failure.error.status === 404));
+      }
     })();
   }, []);
 
@@ -108,11 +119,17 @@ export default function ClaimHandlePage() {
     setSaving(true);
     setError(null);
     try {
-      // The endpoint accepts POST only (see docs/API.md); PATCH answered 405.
-      await api("/api/v1/mehfils/me/handle", {
-        method: "POST",
-        json: { handle: status.handle_key ?? handle.trim() },
-      });
+      const chosen = status.handle_key ?? handle.trim();
+      if (hasMehfil) {
+        // Existing Mehfil: the endpoint accepts POST only (see docs/API.md).
+        await api("/api/v1/mehfils/me/handle", { method: "POST", json: { handle: chosen } });
+      } else {
+        // First handle: this creates the Mehfil itself.
+        await api("/api/v1/mehfils", {
+          method: "POST",
+          json: { handle: chosen, name: displayName.slice(0, 60) },
+        });
+      }
       router.push(`/u/${status.handle_key ?? handle.trim()}`);
       router.refresh();
     } catch (failure) {
@@ -121,7 +138,10 @@ export default function ClaimHandlePage() {
           router.push("/login");
           return;
         }
-        setError(failure.error.message);
+        // Surface the service's own sentence ("Verify your email address first.")
+        // instead of the generic "Some fields are invalid.".
+        const details = failure.error.details as { detail?: string[] } | undefined;
+        setError(details?.detail?.[0] ?? failure.error.message);
       } else {
         setError("Handle save nahi hua, dobara try karo.");
       }
@@ -134,7 +154,9 @@ export default function ClaimHandlePage() {
     <div className="social-page flex">
       <Nav />
       <main className="mx-auto w-full max-w-[560px] px-3 pb-28 pt-6 lg:pb-10">
-        <h1 className="text-2xl font-extrabold tracking-tight">Apna handle chuno</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight">
+          {hasMehfil === false ? "Apna Mehfil banao" : "Apna handle chuno"}
+        </h1>
         <p className="mt-1 text-sm text-muted">
           Jaise YouTube par — ek unique naam jo sirf tumhara hoga. Tumhara profile
           <span className="font-medium text-ink"> qalbconverfy.com/@handle </span>
@@ -177,7 +199,11 @@ export default function ClaimHandlePage() {
             disabled={!status?.available || saving}
             className="btn-brand mt-3 w-full rounded-xl py-2.5 text-sm font-semibold"
           >
-            {saving ? "Save ho raha hai…" : "Ye handle le lo"}
+            {saving
+              ? "Save ho raha hai…"
+              : hasMehfil === false
+                ? "Mehfil banao aur ye handle le lo"
+                : "Ye handle le lo"}
           </button>
           {error ? <p className="mt-2 text-xs text-magenta-600">{error}</p> : null}
         </section>

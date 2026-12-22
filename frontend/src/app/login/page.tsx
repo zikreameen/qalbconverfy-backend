@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { api, ApiFailure } from "@/lib/api";
 
@@ -13,6 +13,22 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [unverified, setUnverified] = useState(false);
+
+  // Someone who already has a session should never see the form: allauth answers
+  // 409 Conflict for a login while authenticated, which looked like a bug.
+  useEffect(() => {
+    (async () => {
+      try {
+        const body = await api<{ meta?: { is_authenticated?: boolean } }>(
+          "/_allauth/browser/v1/auth/session",
+        );
+        if (body.meta?.is_authenticated) router.replace("/home");
+      } catch {
+        /* anonymous is the normal case */
+      }
+    })();
+  }, [router]);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -23,13 +39,27 @@ export default function LoginPage() {
       router.push("/home");
       router.refresh();
     } catch (failure) {
-      setError(
-        failure instanceof ApiFailure
-          ? failure.error.status === 401 || failure.error.details
-            ? "Email ya password galat hai."
-            : failure.error.message
-          : "Sign in nahi hua.",
-      );
+      if (failure instanceof ApiFailure) {
+        const { status, message, details } = failure.error;
+        const flows = JSON.stringify(details ?? message);
+        if (status === 409) {
+          // Already authenticated: just go to the feed.
+          router.replace("/home");
+          return;
+        }
+        if (status === 403) {
+          setError("CSRF token purana ho gaya. Page refresh karke dobara try karo.");
+        } else if (flows.includes("verify_email") || flows.includes("verification")) {
+          setUnverified(true);
+          setError("Pehle email verify karo — code aapke inbox mein hai.");
+        } else if (status === 401) {
+          setError("Email ya password galat hai.");
+        } else {
+          setError(message);
+        }
+      } else {
+        setError("Sign in nahi hua.");
+      }
     } finally {
       setBusy(false);
     }
@@ -88,6 +118,11 @@ export default function LoginPage() {
               />
             </div>
             {error ? <p className="text-sm text-magenta-600">{error}</p> : null}
+            {unverified ? (
+              <Link href="/signup" className="block text-sm font-medium text-brand-600 hover:underline">
+                Verification code dobara bhejo →
+              </Link>
+            ) : null}
             <button type="submit" disabled={busy} className="btn-brand w-full rounded-xl py-3 text-sm font-semibold">
               {busy ? "Signing in…" : "Sign in"}
             </button>

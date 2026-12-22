@@ -3,7 +3,28 @@
 All notable changes to the QalbConverfy backend. Format: Keep a Changelog,
 dates in ISO 8601 (UTC).
 
-## [Unreleased] — M14.5
+## [Unreleased] — M15
+
+### M15 — auth flow fixes (409) and comments
+- **Fixed** the `409 Conflict` on login: allauth's headless `LoginView` answers 409
+  whenever the request already carries a session. The login page now redirects an
+  authenticated visitor to `/home` before showing the form, and a 409 on submit
+  simply continues to the feed instead of surfacing as an error.
+- **Fixed** the missing step after signup: `/home` (and `/notifications`,
+  `/settings`) now redirect to `/claim-handle` when the account has no Mehfil yet.
+  The claim screen creates the Mehfil on first use (`POST /api/v1/mehfils`) and
+  changes the handle afterwards (`POST /api/v1/mehfils/me/handle`).
+- **Fixed** the claim screen sending PATCH to a POST-only endpoint (the 405 you
+  saw), and it now shows the service's own sentence (e.g. "Verify your email
+  address first.") instead of "Some fields are invalid.".
+- **Added** comments in the UI: a composer on the post page plus a reply box under
+  every comment (`POST /api/v1/content/{id}/comments` with optional `parent_id`),
+  with the thread refreshing in place.
+- **Verified end to end** with a verified user: Mehfil 201, post 201, publish 200,
+  comment 201, comment list 200 (1 item), feed 200; and login-while-signed-in
+  returns 409 as allauth intends.
+
+## [M14.5]
 
 ### M14.5 — email verification fixed (sender + Brevo transport)
 - **Fixed** the sender: `DEFAULT_FROM_EMAIL` is now

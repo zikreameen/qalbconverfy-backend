@@ -35,6 +35,10 @@ export default function SignupPage() {
       await api("/api/v1/accounts/signup", { json: { ...form, locale: "hi" } });
       setStep("verify");
     } catch (failure) {
+      if (failure instanceof ApiFailure && failure.error.status === 409) {
+        router.replace("/home");
+        return;
+      }
       setError(failure instanceof ApiFailure ? failure.error.message : "Signup nahi hua.");
     } finally {
       setBusy(false);

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { CommentComposer } from "@/components/CommentComposer";
 import { Nav } from "@/components/Nav";
 import { PostCard } from "@/components/PostCard";
 import { serverApi, type Content, type Page } from "@/lib/api";
@@ -28,6 +29,9 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
           <h2 className="mb-3 text-sm font-bold">
             Baatein <span className="text-muted">({content.comment_count})</span>
           </h2>
+          <div className="mb-4">
+            <CommentComposer contentId={content.id} />
+          </div>
           <ul className="space-y-3">
             {(comments?.results ?? []).map((comment) => (
               <li key={comment.id} className="rounded-xl bg-slate-50 p-3">
@@ -45,6 +49,9 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
                     ))}
                   </ul>
                 ) : null}
+                <div className="mt-2">
+                  <CommentComposer contentId={content.id} replyTo={comment.id} />
+                </div>
               </li>
             ))}
           </ul>
