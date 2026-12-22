@@ -3,7 +3,18 @@
 All notable changes to the QalbConverfy backend. Format: Keep a Changelog,
 dates in ISO 8601 (UTC).
 
-## [Unreleased] — M14.3
+## [Unreleased] — M14.4
+
+### M14.4 — in-app deployment diagnostics
+- **Added** `/status`: a page that probes `/api/v1/csrf`, the public feed, the
+  session endpoint and handle availability from the browser and prints the status,
+  the body and the cookies JavaScript can see. It states the verdict in one line
+  and maps each failure (`503 api_not_configured`, network error, 301 loop,
+  `403 CSRF`) to the exact environment variable to fix.
+- **Linked** it from the login page ("Login nahi ho raha?"), so diagnosing a
+  production issue no longer needs the browser console.
+
+## [M14.3]
 
 ### M14.3 — redirect loop fixed (ERR_TOO_MANY_REDIRECTS)
 - **Replaced** the Next.js rewrites with `frontend/src/middleware.ts`, which

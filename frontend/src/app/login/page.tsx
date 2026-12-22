@@ -98,6 +98,10 @@ export default function LoginPage() {
             <Link href="/signup" className="font-semibold text-brand-600 hover:underline">
               Account banao
             </Link>
+            {" · "}
+            <Link href="/status" className="text-muted underline">
+              Login nahi ho raha?
+            </Link>
           </p>
         </div>
       </div>
