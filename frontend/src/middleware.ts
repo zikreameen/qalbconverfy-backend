@@ -30,6 +30,25 @@ export async function middleware(request: NextRequest) {
   }
 
   const upstreamUrl = new URL(`${pathname}${search}`, target);
+
+  // Guard against the classic misconfiguration: API_PROXY_TARGET (or the
+  // NEXT_PUBLIC_API_BASE fallback) pointing at this deployment's own domain.
+  // Without this, the proxy calls itself and Vercel answers 508
+  // INFINITE_LOOP_DETECTED with a bom1:bom1:... chain, which tells you nothing.
+  const selfHost = (request.headers.get("host") ?? "").toLowerCase();
+  if (upstreamUrl.host.toLowerCase() === selfHost) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "proxy_points_to_self",
+          message:
+            "API_PROXY_TARGET points at this deployment. Set it to the backend URL, for example https://your-api.onrender.com, then redeploy.",
+          target: upstreamUrl.origin,
+        },
+      },
+      { status: 503 },
+    );
+  }
   const headers = new Headers(request.headers);
   headers.set("host", upstreamUrl.host);
   headers.set("x-forwarded-host", request.headers.get("host") ?? upstreamUrl.host);
