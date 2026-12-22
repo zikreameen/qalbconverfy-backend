@@ -233,6 +233,9 @@ EMAIL_HOST = env_str("EMAIL_HOST", "localhost")
 EMAIL_PORT = env_int("EMAIL_PORT", 1025)
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 EMAIL_TIMEOUT = env_int("EMAIL_TIMEOUT", 15)
+# Brevo SMTP relay credentials (production picks SMTP when a password is set).
+EMAIL_HOST_USER = env_str("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = env_str("EMAIL_HOST_PASSWORD", "")
 EMAIL_TIMEOUT = 10
 # The sender is fixed in code, not an env var: Brevo only accepts a verified
 # sender, and a typo in a dashboard variable is invisible until a user cannot
