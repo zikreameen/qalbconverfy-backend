@@ -58,11 +58,11 @@ elif EMAIL_HOST_PASSWORD:  # noqa: F405 - from base import *
     # Brevo SMTP relay. Only the password is mandatory: with the default host we
     # point at Brevo so a single variable is enough to turn email on.
     if EMAIL_HOST == "localhost":  # noqa: F405
-        EMAIL_HOST = "smtp-relay.brevo.com"  # noqa: F405
-        EMAIL_PORT = 587  # noqa: F405
-    EMAIL_USE_TLS = True  # noqa: F405
+        EMAIL_HOST = "smtp-relay.brevo.com"
+        EMAIL_PORT = 587
+    EMAIL_USE_TLS = True
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-    _email_log.info("email.backend_selected", backend="smtp", host=EMAIL_HOST)  # noqa: F405
+    _email_log.info("email.backend_selected", backend="smtp", host=EMAIL_HOST)
 else:
     EMAIL_BACKEND = env_str("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
     _email_log.warning(
