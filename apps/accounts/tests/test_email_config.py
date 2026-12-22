@@ -1,4 +1,5 @@
 """Sender identity and the mailer diagnostic command."""
+
 from __future__ import annotations
 
 from io import StringIO

@@ -130,7 +130,13 @@ def api_exception_handler(exc: Exception, context: dict[str, Any]) -> Response |
         message = "The requested resource was not found."
     elif isinstance(exc, exceptions.MethodNotAllowed):
         code = "method_not_allowed"
-        message = "This method is not allowed for this endpoint."
+        # Name the method and the ones that do work: "This method is not allowed
+        # for this endpoint." alone sent people hunting in the wrong place.
+        method = getattr(request, "method", "?")
+        allowed = _allowed_methods(context.get("view"))
+        message = f"Method {method} is not allowed on this endpoint."
+        if allowed:
+            message += f" Allowed: {', '.join(allowed)}."
     elif isinstance(exc, exceptions.APIException):
         message = str(exc.detail) if exc.detail else message
         if isinstance(exc.detail, (dict, list)):
@@ -139,6 +145,17 @@ def api_exception_handler(exc: Exception, context: dict[str, Any]) -> Response |
 
     response.data = error_payload(code, message, details=details, request=request)
     return response
+
+
+def _allowed_methods(view: Any) -> list[str]:
+    """The methods a DRF view actually implements, for the 405 message."""
+    if view is None:
+        return []
+    names = getattr(
+        view, "http_method_names", ["get", "post", "put", "patch", "delete", "head", "options"]
+    )
+    allowed = [name.upper() for name in names if getattr(view, name, None) is not None]
+    return [name for name in allowed if name not in {"OPTIONS"}]
 
 
 def service_errors(func: Callable[..., Any]) -> Callable[..., Any]:
